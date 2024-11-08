@@ -1,0 +1,46 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio Version 17
+
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Kompressor - Standalone Plugin", "Kompressor_StandalonePlugin.vcxproj", "{1657BF34-F403-698D-DF94-9F8B5D5F566F}"
+	ProjectSection(ProjectDependencies) = postProject
+		{7875A2FC-EDCB-1AF1-E4F8-2DFB52D23862} = {7875A2FC-EDCB-1AF1-E4F8-2DFB52D23862}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Kompressor - VST3", "Kompressor_VST3.vcxproj", "{3A0D5502-27C0-079B-1A67-9BDE980B160D}"
+	ProjectSection(ProjectDependencies) = postProject
+		{7875A2FC-EDCB-1AF1-E4F8-2DFB52D23862} = {7875A2FC-EDCB-1AF1-E4F8-2DFB52D23862}
+		{C966D4AB-7DAC-231B-C5EB-FB32D5B9E29D} = {C966D4AB-7DAC-231B-C5EB-FB32D5B9E29D}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Kompressor - Shared Code", "Kompressor_SharedCode.vcxproj", "{7875A2FC-EDCB-1AF1-E4F8-2DFB52D23862}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Kompressor - VST3 Manifest Helper", "Kompressor_VST3ManifestHelper.vcxproj", "{C966D4AB-7DAC-231B-C5EB-FB32D5B9E29D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3A0D5502-27C0-079B-1A67-9BDE980B160D}.Debug|x64.ActiveCfg = Debug|x64
+		{3A0D5502-27C0-079B-1A67-9BDE980B160D}.Debug|x64.Build.0 = Debug|x64
+		{3A0D5502-27C0-079B-1A67-9BDE980B160D}.Release|x64.ActiveCfg = Release|x64
+		{3A0D5502-27C0-079B-1A67-9BDE980B160D}.Release|x64.Build.0 = Release|x64
+		{1657BF34-F403-698D-DF94-9F8B5D5F566F}.Debug|x64.ActiveCfg = Debug|x64
+		{1657BF34-F403-698D-DF94-9F8B5D5F566F}.Debug|x64.Build.0 = Debug|x64
+		{1657BF34-F403-698D-DF94-9F8B5D5F566F}.Release|x64.ActiveCfg = Release|x64
+		{1657BF34-F403-698D-DF94-9F8B5D5F566F}.Release|x64.Build.0 = Release|x64
+		{7875A2FC-EDCB-1AF1-E4F8-2DFB52D23862}.Debug|x64.ActiveCfg = Debug|x64
+		{7875A2FC-EDCB-1AF1-E4F8-2DFB52D23862}.Debug|x64.Build.0 = Debug|x64
+		{7875A2FC-EDCB-1AF1-E4F8-2DFB52D23862}.Release|x64.ActiveCfg = Release|x64
+		{7875A2FC-EDCB-1AF1-E4F8-2DFB52D23862}.Release|x64.Build.0 = Release|x64
+		{C966D4AB-7DAC-231B-C5EB-FB32D5B9E29D}.Debug|x64.ActiveCfg = Debug|x64
+		{C966D4AB-7DAC-231B-C5EB-FB32D5B9E29D}.Debug|x64.Build.0 = Debug|x64
+		{C966D4AB-7DAC-231B-C5EB-FB32D5B9E29D}.Release|x64.ActiveCfg = Release|x64
+		{C966D4AB-7DAC-231B-C5EB-FB32D5B9E29D}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
