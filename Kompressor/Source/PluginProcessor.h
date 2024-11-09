@@ -57,4 +57,6 @@ public:
 private:
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (KompressorAudioProcessor)
+    double sampleRate = 0.0;       // Sample-Rate des Hosts
+    int samplesPerBlock = 0;
 };

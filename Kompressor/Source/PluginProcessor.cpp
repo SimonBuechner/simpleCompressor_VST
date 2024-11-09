@@ -96,6 +96,10 @@ void KompressorAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
 {
     // Use this method as the place to do any pre-playback
     // initialisation that you need..
+    
+    //changes Simon from Delay
+    this->sampleRate = sampleRate;
+    this->samplesPerBlock = samplesPerBlock;
 }
 
 void KompressorAudioProcessor::releaseResources()
@@ -151,12 +155,27 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     // the samples and the outer loop is handling the channels.
     // Alternatively, you can process the samples with the channels
     // interleaved by keeping the same state.
-    for (int channel = 0; channel < totalNumInputChannels; ++channel)
-    {
-        auto* channelData = buffer.getWritePointer (channel);
 
-        // ..do something to the data...
+    // route audio through plugin, no changes
+    for (int channel = 0; channel < totalNumOutputChannels; ++channel)
+    {
+        // In case there are more output channels than input channels
+        if (channel < totalNumInputChannels)
+        {
+            buffer.copyFrom(channel, 0, buffer.getReadPointer(channel), buffer.getNumSamples());
+        }
+        else
+        {
+            // Falls es mehr Ausgangskanäle gibt, diese mit Null füllen
+            buffer.clear(channel, 0, buffer.getNumSamples());
+        }
     }
+    
+    
+    // WICHTIG!!!! Habe gerade schon einmal meine Ohren zerstört :D
+    #if JUCE_DEBUG
+    protectYourEars(buffer);
+    #endif
 }
 
 //==============================================================================

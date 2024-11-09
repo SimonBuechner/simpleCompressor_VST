@@ -688,6 +688,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\Source\Parameters.cpp">
+      <Filter>Kompressor\Source</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Source\PluginProcessor.cpp">
       <Filter>Kompressor\Source</Filter>
     </ClCompile>
@@ -3534,6 +3537,12 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\..\Source\Parameters.h">
+      <Filter>Kompressor\Source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Source\ProtectYourEars.h">
+      <Filter>Kompressor\Source</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Source\PluginProcessor.h">
       <Filter>Kompressor\Source</Filter>
     </ClInclude>
