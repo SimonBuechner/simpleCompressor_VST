@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <JUCERPROJECT id="X9JoYa" name="Kompressor" projectType="audioplug" useAppConfig="0"
-              addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1" cppLanguageStandard="20">
+              addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1">
   <MAINGROUP id="omBkvP" name="Kompressor">
     <GROUP id="{E74C3071-B09F-85AD-2A9F-3582F6E2D547}" name="Source">
-      <FILE id="keah3Z" name="Parameters.h" compile="0" resource="0" file="Source/Parameters.h"/>
-      <FILE id="mL5xkQ" name="Parameters.cpp" compile="1" resource="0" file="Source/Parameters.cpp"/>
-      <FILE id="Pq1ojg" name="ProtectYourEars.h" compile="0" resource="0"
+      <FILE id="pCGpw7" name="ProtectYourEars.h" compile="0" resource="0"
             file="Source/ProtectYourEars.h"/>
+      <FILE id="WVsA2L" name="Parameters.h" compile="0" resource="0" file="Source/Parameters.h"/>
+      <FILE id="X5LoYc" name="Parameters.cpp" compile="1" resource="0" file="Source/Parameters.cpp"/>
       <FILE id="df0oR3" name="PluginProcessor.cpp" compile="1" resource="0"
             file="Source/PluginProcessor.cpp"/>
       <FILE id="hOYj9z" name="PluginProcessor.h" compile="0" resource="0"

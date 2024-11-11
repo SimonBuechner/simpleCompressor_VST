@@ -11,17 +11,13 @@
 #include "ProtectYourEars.h"
 
 //==============================================================================
-KompressorAudioProcessor::KompressorAudioProcessor()
-#ifndef JucePlugin_PreferredChannelConfigurations
-     : AudioProcessor (BusesProperties()
-                     #if ! JucePlugin_IsMidiEffect
-                      #if ! JucePlugin_IsSynth
-                       .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
-                      #endif
-                       .withOutput ("Output", juce::AudioChannelSet::stereo(), true)
-                     #endif
-                       )
-#endif
+KompressorAudioProcessor::KompressorAudioProcessor() :
+    AudioProcessor(
+                   BusesProperties()
+                   .withInput("Input", juce::AudioChannelSet::stereo(), true)
+                   .withOutput("Output", juce::AudioChannelSet::stereo(), true)
+),
+    params(apvts)
 {
 }
 
@@ -94,12 +90,11 @@ void KompressorAudioProcessor::changeProgramName (int index, const juce::String&
 //==============================================================================
 void KompressorAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
+    params.prepareToPlay(sampleRate);
+    params.reset();
+
     // Use this method as the place to do any pre-playback
     // initialisation that you need..
-    
-    //changes Simon from Delay
-    this->sampleRate = sampleRate;
-    this->samplesPerBlock = samplesPerBlock;
 }
 
 void KompressorAudioProcessor::releaseResources()
@@ -134,7 +129,7 @@ bool KompressorAudioProcessor::isBusesLayoutSupported (const BusesLayout& layout
 }
 #endif
 
-void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
+void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [[maybe_unused]] juce::MidiBuffer& midiMessages)
 {
     juce::ScopedNoDenormals noDenormals;
     auto totalNumInputChannels  = getTotalNumInputChannels();
@@ -148,6 +143,47 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     // this code if your algorithm always overwrites all the output channels.
     for (auto i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
         buffer.clear (i, 0, buffer.getNumSamples());
+    
+    float tav = 0.01f;
+    float at = 0.03f;
+    float rt = 0.003f;
+    int delay = 150;
+    double xrms = 0.0f;
+    float g = 1.0f;
+       
+
+    for (int channel = 0; channel < totalNumInputChannels; ++channel)
+        {
+            
+            params.update();
+            
+            auto* channelData = buffer.getWritePointer(channel);
+
+            
+            for (int sample = 0; sample < buffer.getNumSamples(); ++sample)
+            {
+                params.smoothen();
+                DBG("Processed Sample Output before anything: " << channelData[sample]);
+                xrms = (1 - tav) * xrms + tav * std::pow(channelData[sample], 2);
+                float X = 10.0f * std::log10(xrms);
+
+                float G = std::min(0.0f, std::min(CS * (CT - X), ES * (ET - X)));
+                float f = std::pow(10.0f, G / 20.0f);
+
+                float coeff = (f < g) ? at : rt;
+                g = (1 - coeff) * g + coeff * f;
+                
+                DBG("Smoothed Gain g: " << g);
+
+                channelData[sample] = g * channelData[sample];
+                DBG("rocessed Sample Output after gain: " << channelData[sample]);
+   
+                
+                channelData[sample] *= params.gain;
+                DBG("Make-Up Gain: " << params.gain);
+                DBG("Processed Sample Output after Make-up gain: " << channelData[sample]);
+            }
+        }
 
     // This is the place where you'd normally do the guts of your plugin's
     // audio processing...
@@ -155,27 +191,12 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     // the samples and the outer loop is handling the channels.
     // Alternatively, you can process the samples with the channels
     // interleaved by keeping the same state.
-
-    // route audio through plugin, no changes
-    for (int channel = 0; channel < totalNumOutputChannels; ++channel)
-    {
-        // In case there are more output channels than input channels
-        if (channel < totalNumInputChannels)
-        {
-            buffer.copyFrom(channel, 0, buffer.getReadPointer(channel), buffer.getNumSamples());
-        }
-        else
-        {
-            // Falls es mehr Ausgangskanäle gibt, diese mit Null füllen
-            buffer.clear(channel, 0, buffer.getNumSamples());
-        }
-    }
+  
     
-    
-    // WICHTIG!!!! Habe gerade schon einmal meine Ohren zerstört :D
     #if JUCE_DEBUG
     protectYourEars(buffer);
     #endif
+
 }
 
 //==============================================================================
@@ -192,6 +213,7 @@ juce::AudioProcessorEditor* KompressorAudioProcessor::createEditor()
 //==============================================================================
 void KompressorAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
+    copyXmlToBinary(*apvts.copyState().createXml(), destData);
     // You should use this method to store your parameters in the memory block.
     // You could do that either as raw data, or use the XML or ValueTree classes
     // as intermediaries to make it easy to save and load complex data.
@@ -199,6 +221,10 @@ void KompressorAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 
 void KompressorAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
+    std::unique_ptr<juce::XmlElement> xml(getXmlFromBinary(data, sizeInBytes));
+    if (xml.get() != nullptr && xml->hasTagName(apvts.state.getType())) {
+        apvts.replaceState(juce::ValueTree::fromXml(*xml));
+    }
     // You should use this method to restore your parameters from this memory block,
     // whose contents will have been created by the getStateInformation() call.
 }

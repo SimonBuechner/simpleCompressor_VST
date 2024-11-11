@@ -9,7 +9,7 @@
 #pragma once
 
 #include <JuceHeader.h>
-
+#include "Parameters.h"
 
 //==============================================================================
 /**
@@ -54,9 +54,22 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+
 private:
+    
+    // Constants for compression/expansion
+        static constexpr float CT = -25.0f;  // Threshold for compression
+        static constexpr float CS = 0.5f;    // Compression ratio
+        static constexpr float ET = -35.0f;  // Threshold for expansion
+        static constexpr float ES = -2.0f;    // Expansion ratio
+    
+    juce::AudioProcessorValueTreeState apvts {
+            *this, nullptr, "Parameters", Parameters::createParameterLayout()
+        };
+
+        Parameters params;
+    
+    
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (KompressorAudioProcessor)
-    double sampleRate = 0.0;       // Sample-Rate des Hosts
-    int samplesPerBlock = 0;
 };
