@@ -131,6 +131,7 @@ bool KompressorAudioProcessor::isBusesLayoutSupported (const BusesLayout& layout
 
 void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [[maybe_unused]] juce::MidiBuffer& midiMessages)
 {
+    // Test Kommentar hinzugefügt
     juce::ScopedNoDenormals noDenormals;
     auto totalNumInputChannels  = getTotalNumInputChannels();
     auto totalNumOutputChannels = getTotalNumOutputChannels();
