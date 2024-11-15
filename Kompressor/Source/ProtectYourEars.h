@@ -2,14 +2,13 @@
   ==============================================================================
 
     ProtectYourEars.h
-    Created: 9 Nov 2024 2:59:15pm
-    Author:  Simon Buechner
+    Created: 9 Nov 2024 7:01:20pm
+    Author:  Lina
 
   ==============================================================================
 */
 
 #pragma once
-
 
 #include <JuceHeader.h>
 
