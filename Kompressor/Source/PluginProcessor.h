@@ -57,17 +57,19 @@ public:
 
 private:
     
+    /*
     // Constants for compression/expansion
         static constexpr float CT = -25.0f;  // Threshold for compression
         static constexpr float CS = 0.5f;    // Compression ratio
         static constexpr float ET = -35.0f;  // Threshold for expansion
         static constexpr float ES = -2.0f;    // Expansion ratio
+    */
     
     juce::AudioProcessorValueTreeState apvts {
             *this, nullptr, "Parameters", Parameters::createParameterLayout()
         };
 
-        Parameters params;
+    Parameters params;
     
     
     //==============================================================================

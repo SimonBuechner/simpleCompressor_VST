@@ -3,7 +3,7 @@
 
     Parameters.cpp
     Created: 9 Nov 2024 6:53:35pm
-    Author:  Lina
+    Author:  Lina, Simon
 
   ==============================================================================
 */

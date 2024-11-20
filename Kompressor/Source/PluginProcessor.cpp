@@ -90,11 +90,22 @@ void KompressorAudioProcessor::changeProgramName (int index, const juce::String&
 //==============================================================================
 void KompressorAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    params.prepareToPlay(sampleRate);
+    params.sampleRate = sampleRate;
     params.reset();
+    
+    //Zugriff auf private Konstanten
+   
+    
+    
 
-    // Use this method as the place to do any pre-playback
-    // initialisation that you need..
+    
+    
+    
+    
+    
+    
+    
+    
 }
 
 void KompressorAudioProcessor::releaseResources()
@@ -131,8 +142,6 @@ bool KompressorAudioProcessor::isBusesLayoutSupported (const BusesLayout& layout
 
 void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [[maybe_unused]] juce::MidiBuffer& midiMessages)
 {
-    // Test Kommentar hinzugefügt
-    // Test Kommi 2
     juce::ScopedNoDenormals noDenormals;
     auto totalNumInputChannels  = getTotalNumInputChannels();
     auto totalNumOutputChannels = getTotalNumOutputChannels();
@@ -150,20 +159,47 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
 
     float* channelDataL = buffer.getWritePointer(0);
     float* channelDataR = buffer.getWritePointer(1);
+    
+    //Müssten diese nicht nicht auch über verschiedene Blöcke erhaltenbleiben um so auch zwischen den Blöcken su glätten?
+    float xrms_L = 0;
+    float xrms_R = 0;
 
+    // iterate through samples
     for (int sample = 0; sample < buffer.getNumSamples(); ++sample) {
         params.smoothen();
+
+        // Rekursive Glättung für L und R
+        xrms_L = (1 - Parameters::tav) * xrms_L + Parameters::tav * channelDataL[sample] * channelDataL[sample];
+        xrms_R = (1 - Parameters::tav) * xrms_R + Parameters::tav * channelDataR[sample] * channelDataR[sample];
+
+        // Berechnung der Pegel für L und R
+        float X_L = juce::Decibels::gainToDecibels(xrms_L);
+        float X_R = juce::Decibels::gainToDecibels(xrms_R);
+
+        // Gain-Berechnung für L
+        float G_L = std::min({0.0f, Parameters::cs * (Parameters::ct - X_L), Parameters::es * (Parameters::et - X_L)});
+        float G_L_lin = juce::Decibels::gainToDecibels(G_L);
+        // Gain-Berechnung für R
+        float G_R = std::min({0.0f, Parameters::cs * (Parameters::ct - X_R), Parameters::es * (Parameters::et - X_R)});
+        float G_R_lin = juce::Decibels::gainToDecibels(G_R);
+
+        // Attack und Release für L
+        float coeff_L = (G_L_lin < params.g) ? params.at : params.rt;
+        params.g = (1 - coeff_L) * params.g + coeff_L * G_L_lin;
+        // Attack und Release für R
+        float coeff_R = (G_R_lin < params.g) ? params.at : params.rt;
+        params.g = (1 - coeff_R) * params.g + coeff_R * G_R_lin;
+
+        // Anwendung der Gain-Werte
+        channelDataL[sample] *= params.g;
+        channelDataR[sample] *= params.g;
         
+        
+        
+        // Apply Makeup Gain
         channelDataL[sample] *= params.gain;
         channelDataR[sample] *= params.gain;
     }
-
-    // This is the place where you'd normally do the guts of your plugin's
-    // audio processing...
-    // Make sure to reset the state if your inner loop is processing
-    // the samples and the outer loop is handling the channels.
-    // Alternatively, you can process the samples with the channels
-    // interleaved by keeping the same state.
   
     
     #if JUCE_DEBUG
