@@ -33,6 +33,8 @@ public:
     double sampleRate = 0.0; // wird in prepareToPlay gesetzt
     
     //Für dev probehalber hier deklariert
+    
+    // TAV muss aus samplerate geupdated werden
     static constexpr float tav = 0.01f;
     static constexpr float at = 0.03f;
     static constexpr float rt = 0.003f;

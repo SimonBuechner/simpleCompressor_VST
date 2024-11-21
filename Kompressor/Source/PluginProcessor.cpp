@@ -91,15 +91,8 @@ void KompressorAudioProcessor::changeProgramName (int index, const juce::String&
 void KompressorAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     params.sampleRate = sampleRate;
+    params.prepareToPlay(sampleRate);
     params.reset();
-    
-    //Zugriff auf private Konstanten
-   
-    
-    
-
-    
-    
     
     
     
@@ -161,6 +154,8 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     float* channelDataR = buffer.getWritePointer(1);
     
     //Müssten diese nicht nicht auch über verschiedene Blöcke erhaltenbleiben um so auch zwischen den Blöcken su glätten?
+    
+    
     float xrms_L = 0;
     float xrms_R = 0;
 
@@ -178,10 +173,10 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
 
         // Gain-Berechnung für L
         float G_L = std::min({0.0f, Parameters::cs * (Parameters::ct - X_L), Parameters::es * (Parameters::et - X_L)});
-        float G_L_lin = juce::Decibels::gainToDecibels(G_L);
+        float G_L_lin = juce::Decibels::decibelsToGain(G_L);
         // Gain-Berechnung für R
         float G_R = std::min({0.0f, Parameters::cs * (Parameters::ct - X_R), Parameters::es * (Parameters::et - X_R)});
-        float G_R_lin = juce::Decibels::gainToDecibels(G_R);
+        float G_R_lin = juce::Decibels::decibelsToGain(G_R);
 
         // Attack und Release für L
         float coeff_L = (G_L_lin < params.g) ? params.at : params.rt;
@@ -226,6 +221,13 @@ void KompressorAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
     // You should use this method to store your parameters in the memory block.
     // You could do that either as raw data, or use the XML or ValueTree classes
     // as intermediaries to make it easy to save and load complex data.
+    
+    
+    
+    
+    
+    
+    // Hier parameter festschreiben für projektspeichern
 }
 
 void KompressorAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
