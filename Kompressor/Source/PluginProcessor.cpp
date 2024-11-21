@@ -90,7 +90,7 @@ void KompressorAudioProcessor::changeProgramName (int index, const juce::String&
 //==============================================================================
 void KompressorAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    params.sampleRate = sampleRate;
+    //params.sampleRate = sampleRate;
     params.prepareToPlay(sampleRate);
     params.reset();
     

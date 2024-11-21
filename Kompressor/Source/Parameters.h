@@ -30,7 +30,7 @@ public:
     
     
     // Hier noch die sample-rate deklarieren
-    double sampleRate = 0.0; // wird in prepareToPlay gesetzt
+    //double sampleRate = 0.0; // wird in prepareToPlay gesetzt
     
     //Für dev probehalber hier deklariert
     
