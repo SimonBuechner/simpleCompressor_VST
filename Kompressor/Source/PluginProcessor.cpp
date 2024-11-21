@@ -99,6 +99,8 @@ void KompressorAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     
     
     
+    
+    
 }
 
 void KompressorAudioProcessor::releaseResources()
@@ -156,8 +158,11 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     //Müssten diese nicht nicht auch über verschiedene Blöcke erhaltenbleiben um so auch zwischen den Blöcken su glätten?
     
     
-    float xrms_L = 0;
-    float xrms_R = 0;
+    
+    
+    
+    
+    
 
     // iterate through samples
     for (int sample = 0; sample < buffer.getNumSamples(); ++sample) {
@@ -195,7 +200,10 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         channelDataL[sample] *= params.gain;
         channelDataR[sample] *= params.gain;
     }
-  
+    
+    // Mit Copy buffer in kopieren und merken
+    //float xrms_L = xrms_L;
+    //float xrms_R = xrms_R;
     
     #if JUCE_DEBUG
     protectYourEars(buffer);

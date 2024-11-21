@@ -48,6 +48,10 @@ public:
     static constexpr float es = 1-1/er; //Expander Slope
     
     float g = 1; //gain (muss über mehrere Samples und Blöcke gemerkt bleiben und deswegen nicht statisch sein)
+    
+    
+    float  shadow_channelDataL;
+    float* shadow_channelDataR;
 
 
 private:

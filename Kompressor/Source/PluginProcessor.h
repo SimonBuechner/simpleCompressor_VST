@@ -53,6 +53,10 @@ public:
     //==============================================================================
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
+    
+    
+    float xrms_L = 0;
+    float xrms_R = 0;
 
 
 private:
