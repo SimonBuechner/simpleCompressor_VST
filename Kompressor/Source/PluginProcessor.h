@@ -62,12 +62,13 @@ public:
     float attackTimeCoeff = 0;
     float releaseTimeCoeff = 0;
 
-
-private:
-    
     juce::AudioProcessorValueTreeState apvts {
             *this, nullptr, "Parameters", Parameters::createParameterLayout()
         };
+
+private:
+    
+ 
 
     Parameters params;
     

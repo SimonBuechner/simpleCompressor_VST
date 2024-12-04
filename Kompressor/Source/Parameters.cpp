@@ -9,6 +9,32 @@
 */
 #include "Parameters.h"
 
+static juce::String stringFromMilliseconds(float value, int)
+{
+    if (value < 10.0f) {
+            return juce::String(value, 2) + " ms";
+    } else if (value < 100.0f) {
+            return juce::String(value, 1) + " ms";
+    } else if (value < 1000.0f) {
+            return juce::String(int(value)) + " ms";
+    } else {
+            return juce::String(value * 0.001f, 2) + " s";
+    }
+}
+
+
+static juce::String stringFromDecibels(float value, int)
+{
+    return juce::String(value, 1) + " dB";
+}
+
+static juce::String stringFromRatio(float value, int)
+{
+    return juce::String(value, 2);
+}
+
+
+
 template<typename T>
 static void castParameter(juce::AudioProcessorValueTreeState& apvts,
                           const juce::ParameterID& id, T& destination)
@@ -42,43 +68,50 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
         gainParamID,
         "Makeup Gain",
         juce::NormalisableRange<float> { -24.0f, 12.0f },
-        0.0f));
+        0.0f,
+        juce::AudioParameterFloatAttributes().withStringFromValueFunction(stringFromDecibels)));
     
     layout.add(std::make_unique<juce::AudioParameterFloat>(
         compThresholdID,
         "Compressor Threshold",
         juce::NormalisableRange<float> { -80.0f, 0.0f },
-        0.0f));
+        0.0f,
+        juce::AudioParameterFloatAttributes().withStringFromValueFunction(stringFromDecibels)));
     
     layout.add(std::make_unique<juce::AudioParameterFloat>(
         compRatioID,
         "Compressor Ratio",
         juce::NormalisableRange<float> { 1.0f, 30.0f },
-        1.0f));
+        1.0f,
+        juce::AudioParameterFloatAttributes().withStringFromValueFunction(stringFromRatio)));
     
     layout.add(std::make_unique<juce::AudioParameterFloat>(
         expThresholdID,
         "Expander Threshold",
         juce::NormalisableRange<float> { -80.0f, 0.0f },
-        -40.0f));
+        -40.0f,
+        juce::AudioParameterFloatAttributes().withStringFromValueFunction(stringFromDecibels)));
     
     layout.add(std::make_unique<juce::AudioParameterFloat>(
         expRatioID,
         "Expander Ratio",
         juce::NormalisableRange<float> { 1.0f, 30.0f },
-        1.0f));
+        1.0f,
+        juce::AudioParameterFloatAttributes().withStringFromValueFunction(stringFromRatio)));
     
     layout.add(std::make_unique<juce::AudioParameterFloat>(
         attackTimeID,
         "Attack Time",
-        juce::NormalisableRange<float> { 0.001f, 1500.0f },
-        10.0f));
+        juce::NormalisableRange<float> { 1.0f, 1500.0f, 0.01f, 0.25f },
+        10.0f,
+        juce::AudioParameterFloatAttributes().withStringFromValueFunction(stringFromMilliseconds)));
     
     layout.add(std::make_unique<juce::AudioParameterFloat>(
         releaseTimeID,
         "Release Time",
-        juce::NormalisableRange<float> { 0.001f, 1500.0f },
-        40.0f));
+        juce::NormalisableRange<float> { 1.0f, 1500.0f, 0.01f, 0.25f },
+        40.0f,
+        juce::AudioParameterFloatAttributes().withStringFromValueFunction(stringFromMilliseconds)));
      
 
     return layout;

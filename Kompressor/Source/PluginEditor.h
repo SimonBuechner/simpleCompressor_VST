@@ -10,6 +10,8 @@
 
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
+#include "Parameters.h"
+#include "RotaryKnob.h"
 
 //==============================================================================
 /**
@@ -23,11 +25,26 @@ public:
     //==============================================================================
     void paint (juce::Graphics&) override;
     void resized() override;
+    
 
 private:
     // This reference is provided as a quick way for your editor to
     // access the processor object that created it.
     KompressorAudioProcessor& audioProcessor;
-
+    
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (KompressorAudioProcessorEditor)
+    
+    RotaryKnob gainKnob { "Gain", audioProcessor.apvts, gainParamID  };
+    RotaryKnob ctKnob { "Threshold", audioProcessor.apvts, compThresholdID  };
+    RotaryKnob crKnob { "Ratio", audioProcessor.apvts, compRatioID  };
+    RotaryKnob etKnob { "Threshold", audioProcessor.apvts, expThresholdID  };
+    RotaryKnob erKnob { "Ratio", audioProcessor.apvts, expRatioID  };
+    RotaryKnob atKnob { "Attack Time", audioProcessor.apvts, attackTimeID };
+    RotaryKnob rtKnob { "Release Time", audioProcessor.apvts, releaseTimeID };
+    
+    juce::GroupComponent CompressorGroup, ExpanderGroup, timeGroup, outputGroup;
+    
+
+
+ 
 };
