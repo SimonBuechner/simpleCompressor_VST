@@ -17,9 +17,21 @@ static void castParameter(juce::AudioProcessorValueTreeState& apvts,
     jassert(destination);  // parameter does not exist or wrong type
 }
 
+
+
+
 Parameters::Parameters(juce::AudioProcessorValueTreeState& apvts)
 {
     castParameter(apvts, gainParamID, gainParam);
+    castParameter(apvts, compThresholdID, compThresholdParam);
+    
+    
+    castParameter(apvts, compRatioID, compRatioParam);
+    castParameter(apvts, expThresholdID, expThresholdParam);
+    castParameter(apvts, expRatioID, expRatioParam);
+    castParameter(apvts, attackTimeID, attackTimeParam);
+    castParameter(apvts, releaseTimeID, releaseTimeParam);
+     
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterLayout()
@@ -28,9 +40,46 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
 
     layout.add(std::make_unique<juce::AudioParameterFloat>(
         gainParamID,
-        "Output Gain",
-        juce::NormalisableRange<float> { -12.0f, 12.0f },
+        "Makeup Gain",
+        juce::NormalisableRange<float> { -24.0f, 12.0f },
         0.0f));
+    
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        compThresholdID,
+        "Compressor Threshold",
+        juce::NormalisableRange<float> { -80.0f, 0.0f },
+        0.0f));
+    
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        compRatioID,
+        "Compressor Ratio",
+        juce::NormalisableRange<float> { 1.0f, 30.0f },
+        1.0f));
+    
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        expThresholdID,
+        "Expander Threshold",
+        juce::NormalisableRange<float> { -80.0f, 0.0f },
+        -40.0f));
+    
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        expRatioID,
+        "Expander Ratio",
+        juce::NormalisableRange<float> { 1.0f, 30.0f },
+        1.0f));
+    
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        attackTimeID,
+        "Attack Time",
+        juce::NormalisableRange<float> { 0.001f, 1500.0f },
+        10.0f));
+    
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        releaseTimeID,
+        "Release Time",
+        juce::NormalisableRange<float> { 0.001f, 1500.0f },
+        40.0f));
+     
 
     return layout;
 }
@@ -39,20 +88,71 @@ void Parameters::prepareToPlay(double sampleRate) noexcept
 {
     double duration = 0.02;
     gainSmoother.reset(sampleRate, duration);
+    
+    compThresholdSmoother.reset(sampleRate, duration);
+    
+    compRatioSmoother.reset(sampleRate, duration);
+    expThresholdSmoother.reset(sampleRate, duration);
+    expRatioSmoother.reset(sampleRate, duration);
+    
+    attackTimeSmoother.reset(sampleRate, duration);
+    releaseTimeSmoother.reset(sampleRate, duration);
+    
 }
 
 void Parameters::reset() noexcept
 {
     gain = 0.0f;
     gainSmoother.setCurrentAndTargetValue(juce::Decibels::decibelsToGain(gainParam->get()));
+    
+    
+    //in ms?
+    compThreshold = 0.0f;
+    compThresholdSmoother.setCurrentAndTargetValue(compThresholdParam->get());
+    
+    compRatio = 1.0f;
+    compRatioSmoother.setCurrentAndTargetValue(compRatioParam->get());
+
+    expThreshold = -40.0f;
+    expThresholdSmoother.setCurrentAndTargetValue(expThresholdParam->get());
+
+    expRatio = 1.0f;
+    expRatioSmoother.setCurrentAndTargetValue(expRatioParam->get());
+
+    attackTime = 10.0f;
+    attackTimeSmoother.setCurrentAndTargetValue(attackTimeParam->get());
+
+    releaseTime = 40.0f;
+    releaseTimeSmoother.setCurrentAndTargetValue(releaseTimeParam->get());
+     
+
 }
 
 void Parameters::update() noexcept
 {
     gainSmoother.setTargetValue(juce::Decibels::decibelsToGain(gainParam->get()));
+
+    compThresholdSmoother.setTargetValue(compThresholdParam->get());
+    
+    compRatioSmoother.setTargetValue(compRatioParam->get());
+    expThresholdSmoother.setTargetValue(expThresholdParam->get());
+    expRatioSmoother.setTargetValue(expRatioParam->get());
+    attackTimeSmoother.setTargetValue(attackTimeParam->get());
+    releaseTimeSmoother.setTargetValue(releaseTimeParam->get());
+    
 }
 
 void Parameters::smoothen() noexcept
 {
     gain = gainSmoother.getNextValue();
+    
+    compThreshold = compThresholdSmoother.getNextValue();
+    
+    
+    compRatio = compRatioSmoother.getNextValue();
+    expThreshold = expThresholdSmoother.getNextValue();
+    expRatio = expRatioSmoother.getNextValue();
+    attackTime = attackTimeSmoother.getNextValue();
+    releaseTime = releaseTimeSmoother.getNextValue();
+    
 }

@@ -94,6 +94,13 @@ void KompressorAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     params.prepareToPlay(sampleRate);
     params.reset();
     
+    tav = (1/sampleRate)/(1/sampleRate+params.T_tav);
+    
+    attackTimeCoeff = 1-exp(-2.2*1/sampleRate/params.attackTime);
+    releaseTimeCoeff = 1-exp(-2.2*1/sampleRate/params.releaseTime);
+    
+    
+    
     
     
     
@@ -153,41 +160,42 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     float* channelDataL = buffer.getWritePointer(0);
     float* channelDataR = buffer.getWritePointer(1);
     
-    //Müssten diese nicht nicht auch über verschiedene Blöcke erhaltenbleiben um so auch zwischen den Blöcken su glätten?
+    //calculate Slope from Ratio, local
+    float compSlope = 1-1/params.compRatio;
+    float expSlope = 1-1/params.expRatio;
     
-    
-    float xrms_L = 0;
-    float xrms_R = 0;
 
     // iterate through samples
     for (int sample = 0; sample < buffer.getNumSamples(); ++sample) {
         params.smoothen();
-
+        
+        
+        
         // Rekursive Glättung für L und R
-        xrms_L = (1 - Parameters::tav) * xrms_L + Parameters::tav * channelDataL[sample] * channelDataL[sample];
-        xrms_R = (1 - Parameters::tav) * xrms_R + Parameters::tav * channelDataR[sample] * channelDataR[sample];
+        xrms_L = (1 - tav) * xrms_L + tav * channelDataL[sample] * channelDataL[sample];
+        xrms_R = (1 - tav) * xrms_R + tav * channelDataR[sample] * channelDataR[sample];
 
         // Berechnung der Pegel für L und R
         float X_L = juce::Decibels::gainToDecibels(xrms_L);
         float X_R = juce::Decibels::gainToDecibels(xrms_R);
 
         // Gain-Berechnung für L
-        float G_L = std::min({0.0f, Parameters::cs * (Parameters::ct - X_L), Parameters::es * (Parameters::et - X_L)});
+        float G_L = std::min({0.0f, compSlope * (params.compThreshold - X_L), expSlope * (params.expThreshold - X_L)});
         float G_L_lin = juce::Decibels::decibelsToGain(G_L);
         // Gain-Berechnung für R
-        float G_R = std::min({0.0f, Parameters::cs * (Parameters::ct - X_R), Parameters::es * (Parameters::et - X_R)});
+        float G_R = std::min({0.0f, compSlope * (params.compThreshold - X_R), expSlope * (params.expThreshold - X_R)});
         float G_R_lin = juce::Decibels::decibelsToGain(G_R);
 
         // Attack und Release für L
-        float coeff_L = (G_L_lin < params.g) ? params.at : params.rt;
-        params.g = (1 - coeff_L) * params.g + coeff_L * G_L_lin;
+        float coeff_L = (G_L_lin < params.g_L) ? attackTimeCoeff : releaseTimeCoeff;
+        params.g_L = (1 - coeff_L) * params.g_L + coeff_L * G_L_lin;
         // Attack und Release für R
-        float coeff_R = (G_R_lin < params.g) ? params.at : params.rt;
-        params.g = (1 - coeff_R) * params.g + coeff_R * G_R_lin;
+        float coeff_R = (G_R_lin < params.g_R) ? attackTimeCoeff : releaseTimeCoeff;
+        params.g_R = (1 - coeff_R) * params.g_R + coeff_R * G_R_lin;
 
-        // Anwendung der Gain-Werte
-        channelDataL[sample] *= params.g;
-        channelDataR[sample] *= params.g;
+        // Anwendung der Comp Gain-Werte
+        channelDataL[sample] *= params.g_L;
+        channelDataR[sample] *= params.g_R;
         
         
         
@@ -195,7 +203,7 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         channelDataL[sample] *= params.gain;
         channelDataR[sample] *= params.gain;
     }
-  
+    
     
     #if JUCE_DEBUG
     protectYourEars(buffer);
