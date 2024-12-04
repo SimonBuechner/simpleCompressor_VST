@@ -94,6 +94,11 @@ void KompressorAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     params.prepareToPlay(sampleRate);
     params.reset();
     
+    tav = (1/sampleRate)/(1/sampleRate+params.T_tav);
+    
+    attackTimeCoeff = 1-exp(-2.2*1/sampleRate/params.attackTime);
+    releaseTimeCoeff = 1-exp(-2.2*1/sampleRate/params.releaseTime);
+    
     
     
     
@@ -155,26 +160,20 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     float* channelDataL = buffer.getWritePointer(0);
     float* channelDataR = buffer.getWritePointer(1);
     
-    
-    
-    // Gain Funktion herausschreiben 
-    
-    
-    
-    
+    //calculate Slope from Ratio, local
+    float compSlope = 1-1/params.compRatio;
+    float expSlope = 1-1/params.expRatio;
     
 
     // iterate through samples
     for (int sample = 0; sample < buffer.getNumSamples(); ++sample) {
         params.smoothen();
         
-        //calculate Slope from Ratio, local
-        float compSlope = 1-1/params.compRatio;
-        float expSlope = 1-1/params.expRatio;
+        
         
         // Rekursive Glättung für L und R
-        xrms_L = (1 - Parameters::tav) * xrms_L + Parameters::tav * channelDataL[sample] * channelDataL[sample];
-        xrms_R = (1 - Parameters::tav) * xrms_R + Parameters::tav * channelDataR[sample] * channelDataR[sample];
+        xrms_L = (1 - tav) * xrms_L + tav * channelDataL[sample] * channelDataL[sample];
+        xrms_R = (1 - tav) * xrms_R + tav * channelDataR[sample] * channelDataR[sample];
 
         // Berechnung der Pegel für L und R
         float X_L = juce::Decibels::gainToDecibels(xrms_L);
@@ -188,15 +187,15 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         float G_R_lin = juce::Decibels::decibelsToGain(G_R);
 
         // Attack und Release für L
-        float coeff_L = (G_L_lin < params.g) ? params.attackTime : params.releaseTime;
-        params.g = (1 - coeff_L) * params.g + coeff_L * G_L_lin;
+        float coeff_L = (G_L_lin < params.g_L) ? attackTimeCoeff : releaseTimeCoeff;
+        params.g_L = (1 - coeff_L) * params.g_L + coeff_L * G_L_lin;
         // Attack und Release für R
-        float coeff_R = (G_R_lin < params.g) ? params.attackTime : params.releaseTime;
-        params.g = (1 - coeff_R) * params.g + coeff_R * G_R_lin;
+        float coeff_R = (G_R_lin < params.g_R) ? attackTimeCoeff : releaseTimeCoeff;
+        params.g_R = (1 - coeff_R) * params.g_R + coeff_R * G_R_lin;
 
         // Anwendung der Comp Gain-Werte
-        channelDataL[sample] *= params.g;
-        channelDataR[sample] *= params.g;
+        channelDataL[sample] *= params.g_L;
+        channelDataR[sample] *= params.g_R;
         
         
         

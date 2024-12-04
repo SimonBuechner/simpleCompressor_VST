@@ -15,12 +15,14 @@
 const juce::ParameterID gainParamID { "gain", 1 };
 
 const juce::ParameterID compThresholdID { "compThreshold", 1 };
+
 const juce::ParameterID compRatioID { "compRatio", 1 };
 const juce::ParameterID expThresholdID { "expThreshold", 1 };
 const juce::ParameterID expRatioID { "expRatio", 1 };
 
 const juce::ParameterID attackTimeID { "attackTime", 1 };
 const juce::ParameterID releaseTimeID { "releaseTime", 1 };
+
 
 
 
@@ -41,21 +43,13 @@ public:
     
     
     // TAV muss aus samplerate geupdated werden
-    static constexpr float tav = 0.01f;
+    static constexpr float T_tav = 0.01f; // Glättungsfenster 100ms
     
-    //static constexpr float at = 0.03f;
-    //static constexpr float rt = 0.003f;
-    //static constexpr float ct = -35;
-    //static constexpr float cr = 10;
-    //static constexpr float et = -60;
-    //static constexpr float er = 0.1;
-     
-    //static constexpr float cs = 1-1/cr; //Compressor Slope
-    //static constexpr float es = 1-1/er; //Expander Slope
     
-    float g = 1; //gain (muss über mehrere Samples und Blöcke gemerkt bleiben und deswegen nicht statisch sein)
+    float g_L = 1; //gain (muss über mehrere Samples und Blöcke gemerkt bleiben und deswegen nicht statisch sein)
+    float g_R = 1;
+    
     float compThreshold = -35;
-    float compRatio = 10;
     float compRatio = 10;
     float expThreshold = -60;
     float expRatio = 0.1;
@@ -63,8 +57,6 @@ public:
     //check time with samplerate
     float attackTime = 0.03f;
     float releaseTime = 0.003f;
-    
-    
     
     
     //float  shadow_channelDataL;
@@ -78,6 +70,7 @@ private:
     
     juce::AudioParameterFloat* compThresholdParam;
     juce::LinearSmoothedValue<float> compThresholdSmoother;
+    
     
     juce::AudioParameterFloat* compRatioParam;
     juce::LinearSmoothedValue<float> compRatioSmoother;
@@ -94,6 +87,7 @@ private:
 
     juce::AudioParameterFloat* releaseTimeParam;
     juce::LinearSmoothedValue<float> releaseTimeSmoother;
+    
     
    
 };
