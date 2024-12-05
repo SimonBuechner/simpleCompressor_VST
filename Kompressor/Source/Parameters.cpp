@@ -95,8 +95,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add(std::make_unique<juce::AudioParameterFloat>(
         expRatioID,
         "Expander Ratio",
-        juce::NormalisableRange<float> { 1.0f, 30.0f },
-        1.0f,
+        juce::NormalisableRange<float> { 0.0f, 1.0f },
+        0.1f,
         juce::AudioParameterFloatAttributes().withStringFromValueFunction(stringFromRatio)));
     
     layout.add(std::make_unique<juce::AudioParameterFloat>(
