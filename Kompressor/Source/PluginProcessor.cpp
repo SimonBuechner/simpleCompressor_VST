@@ -94,10 +94,10 @@ void KompressorAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     params.prepareToPlay(sampleRate);
     params.reset();
     
-    tav = (1/sampleRate)/(1/sampleRate+params.T_tav);
+    //tav = (1/sampleRate)/(1/sampleRate+params.T_tav);
     
-    attackTimeCoeff = 1-exp(-2.2*1/sampleRate/params.attackTime);
-    releaseTimeCoeff = 1-exp(-2.2*1/sampleRate/params.releaseTime);
+    tav = 1-exp(-2.2*(1/sampleRate)/params.T_tav);
+
     
     
     
@@ -156,6 +156,12 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         buffer.clear (i, 0, buffer.getNumSamples());
     
     params.update();
+    
+    float sampleRate = float(getSampleRate());
+
+    attackTimeCoeff = 1-exp(-2.2*(1/sampleRate)/params.attackTime/1000);
+    releaseTimeCoeff = 1-exp(-2.2*(1/sampleRate)/params.releaseTime/1000);
+    
 
     float* channelDataL = buffer.getWritePointer(0);
     float* channelDataR = buffer.getWritePointer(1);
