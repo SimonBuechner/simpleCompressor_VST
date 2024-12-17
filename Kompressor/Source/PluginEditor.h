@@ -12,6 +12,7 @@
 #include "PluginProcessor.h"
 #include "Parameters.h"
 #include "RotaryKnob.h"
+#include "LevelMeter.h"
 
 //==============================================================================
 /**
@@ -25,6 +26,7 @@ public:
     //==============================================================================
     void paint (juce::Graphics&) override;
     void resized() override;
+    
     
 
 private:
@@ -42,9 +44,10 @@ private:
     RotaryKnob atKnob { "Attack Time", audioProcessor.apvts, attackTimeID };
     RotaryKnob rtKnob { "Release Time", audioProcessor.apvts, releaseTimeID };
     
-    juce::GroupComponent CompressorGroup, ExpanderGroup, timeGroup, outputGroup;
+    juce::GroupComponent inputGroup, CompressorGroup, ExpanderGroup, timeGroup, outputGroup;
     
-
-
+    LevelMeter inputmeter;
+    LevelMeter outputmeter;
+    
  
 };

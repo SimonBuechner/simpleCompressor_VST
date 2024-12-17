@@ -95,14 +95,14 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add(std::make_unique<juce::AudioParameterFloat>(
         expRatioID,
         "Expander Ratio",
-        juce::NormalisableRange<float> { 1.0f, 30.0f },
+        juce::NormalisableRange<float> { 0.0f, 1.0f },
         1.0f,
         juce::AudioParameterFloatAttributes().withStringFromValueFunction(stringFromRatio)));
     
     layout.add(std::make_unique<juce::AudioParameterFloat>(
         attackTimeID,
         "Attack Time",
-        juce::NormalisableRange<float> { 1.0f, 1500.0f, 0.01f, 0.25f },
+        juce::NormalisableRange<float> { 0.1f, 1000.0f, 0.01f, 0.25f },
         10.0f,
         juce::AudioParameterFloatAttributes().withStringFromValueFunction(stringFromMilliseconds)));
     

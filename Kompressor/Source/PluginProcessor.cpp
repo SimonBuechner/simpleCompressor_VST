@@ -96,12 +96,9 @@ void KompressorAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     
     tav = (1/sampleRate)/(1/sampleRate+params.T_tav);
     
-    attackTimeCoeff = 1-exp(-2.2*1/sampleRate/params.attackTime);
-    releaseTimeCoeff = 1-exp(-2.2*1/sampleRate/params.releaseTime);
-    
-    
-    
-    
+    levelL.store(0.0f);
+    levelR.store(0.0f);
+   
     
     
     
@@ -156,6 +153,11 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         buffer.clear (i, 0, buffer.getNumSamples());
     
     params.update();
+    
+    sampleRate = getSampleRate();
+    
+    attackTimeCoeff = 1-exp(-2.2/(sampleRate*(params.attackTime/1000)));
+    releaseTimeCoeff = 1-exp(-2.2/(sampleRate*(params.releaseTime/1000)));
 
     float* channelDataL = buffer.getWritePointer(0);
     float* channelDataR = buffer.getWritePointer(1);
@@ -164,6 +166,8 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     float compSlope = 1-1/params.compRatio;
     float expSlope = 1-1/params.expRatio;
     
+    float maxL = 0.0f;
+    float maxR = 0.0f;
 
     // iterate through samples
     for (int sample = 0; sample < buffer.getNumSamples(); ++sample) {
@@ -197,17 +201,24 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         channelDataL[sample] *= params.g_L;
         channelDataR[sample] *= params.g_R;
         
-        
-        
         // Apply Makeup Gain
-        channelDataL[sample] *= params.gain;
-        channelDataR[sample] *= params.gain;
+        float outL = channelDataL[sample] * params.gain;
+        float outR = channelDataR[sample] * params.gain;
+        
+        channelDataL[sample] = outL;
+        channelDataR[sample] = outR;
+        
+        maxL = std::max(maxL, std::abs(outL));
+        maxR = std::max(maxR, std::abs(outR));
     }
     
     
     #if JUCE_DEBUG
     protectYourEars(buffer);
     #endif
+    
+    levelL.store(maxL);
+    levelR.store(maxR);
 
 }
 
@@ -242,7 +253,7 @@ void KompressorAudioProcessor::setStateInformation (const void* data, int sizeIn
 {
     std::unique_ptr<juce::XmlElement> xml(getXmlFromBinary(data, sizeInBytes));
     if (xml.get() != nullptr && xml->hasTagName(apvts.state.getType())) {
-        apvts.replaceState(juce::ValueTree::fromXml(*xml));
+            apvts.replaceState(juce::ValueTree::fromXml(*xml));
     }
     // You should use this method to restore your parameters from this memory block,
     // whose contents will have been created by the getStateInformation() call.
