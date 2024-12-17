@@ -96,8 +96,11 @@ void KompressorAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     
     tav = (1/sampleRate)/(1/sampleRate+params.T_tav);
     
-    levelL.store(0.0f);
-    levelR.store(0.0f);
+    levelinL.store(0.0f);
+    levelinR.store(0.0f);
+    
+    leveloutL.store(0.0f);
+    leveloutR.store(0.0f);
    
     
     
@@ -166,14 +169,21 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     float compSlope = 1-1/params.compRatio;
     float expSlope = 1-1/params.expRatio;
     
-    float maxL = 0.0f;
-    float maxR = 0.0f;
+    float maxL_before = 0.0f;
+    float maxR_before = 0.0f;
+    
+    float maxL_after = 0.0f;
+    float maxR_after = 0.0f;
 
     // iterate through samples
     for (int sample = 0; sample < buffer.getNumSamples(); ++sample) {
         params.smoothen();
         
+        float inL = channelDataL[sample];
+        float inR = channelDataL[sample];
         
+        maxL_before = std::max(maxL_before, std::abs(inL));
+        maxR_before = std::max(maxR_before, std::abs(inR));
         
         // Rekursive Glättung für L und R
         xrms_L = (1 - tav) * xrms_L + tav * channelDataL[sample] * channelDataL[sample];
@@ -208,8 +218,8 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         channelDataL[sample] = outL;
         channelDataR[sample] = outR;
         
-        maxL = std::max(maxL, std::abs(outL));
-        maxR = std::max(maxR, std::abs(outR));
+        maxL_after = std::max(maxL_after, std::abs(outL));
+        maxR_after = std::max(maxR_after, std::abs(outR));
     }
     
     
@@ -217,8 +227,11 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     protectYourEars(buffer);
     #endif
     
-    levelL.store(maxL);
-    levelR.store(maxR);
+    levelinL.store(maxL_before);
+    levelinR.store(maxR_before);
+    
+    leveloutL.store(maxL_after);
+    leveloutR.store(maxR_after);
 
 }
 

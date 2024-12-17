@@ -11,7 +11,7 @@
 
 //==============================================================================
 KompressorAudioProcessorEditor::KompressorAudioProcessorEditor (KompressorAudioProcessor& p)
-    : AudioProcessorEditor (&p), audioProcessor (p), inputmeter(p.levelL,p.levelR), outputmeter(p.levelL, p.levelR)
+    : AudioProcessorEditor (&p), audioProcessor (p), inputmeter(p.levelinL,p.levelinR), outputmeter(p.leveloutL, p.leveloutR)
 {
     // Make sure that before the constructor has finished, you've set the
     // editor's size to whatever you need it to be.
