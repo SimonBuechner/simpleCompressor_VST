@@ -163,10 +163,10 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     
     params.update();
     
-    float sampleRate = float(getSampleRate());
+    sampleRate = getSampleRate();
 
-    attackTimeCoeff = 1-exp(-2.2*(1/sampleRate)/params.attackTime/1000);
-    releaseTimeCoeff = 1-exp(-2.2*(1/sampleRate)/params.releaseTime/1000);
+    attackTimeCoeff = 1-exp(-2.2/(sampleRate*(params.attackTime/1000)));
+    releaseTimeCoeff = 1-exp(-2.2/(sampleRate*(params.releaseTime/1000)));
     
 
     float* channelDataL = buffer.getWritePointer(0);
