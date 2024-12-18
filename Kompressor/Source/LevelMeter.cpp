@@ -13,10 +13,10 @@
 
 //==============================================================================
 LevelMeter::LevelMeter(std::atomic<float>& measurementL_, std::atomic<float>& measurementR_)
-    : measurementL(measurementL_), measurementR(measurementR_)
+    : measurementL(measurementL_), measurementR(measurementR_), dbLevelL(clampdB), dbLevelR(clampdB)
 {
     setOpaque(true);
-    startTimerHz(1);
+    startTimerHz(60);
 }
 
 LevelMeter::~LevelMeter()
@@ -46,6 +46,10 @@ void LevelMeter::paint (juce::Graphics& g)
                              juce::Justification::right);
     }
 
+    
+    drawLevel(g, dbLevelL, 0, 7);
+    drawLevel(g, dbLevelR, 9, 7);
+
 }
 
 void LevelMeter::resized()
@@ -57,5 +61,27 @@ void LevelMeter::resized()
 }
 
 void LevelMeter::timerCallback() {
-    DBG("left: " << measurementL.load() << ", right: " << measurementR.load());
+    dbLevelL = juce::Decibels::gainToDecibels(measurementL.load(), clampdB);
+    dbLevelR = juce::Decibels::gainToDecibels(measurementR.load(), clampdB);
+    
+    repaint();
+    
+}
+
+
+void LevelMeter::drawLevel(juce::Graphics& g, float level, int x, int width)
+{
+    int y = positionForLevel(level);
+    if (level > 0.0f)
+    {
+        int y0 = positionForLevel(0.0f);
+        g.setColour(juce::Colours::red);
+        g.fillRect(x, y, width, y0 - y);
+        g.setColour(juce::Colours::green);
+        g.fillRect(x, y0, width, getHeight() - y0);
+    } else if (y < getHeight())
+    {
+        g.setColour(juce::Colours::green);
+        g.fillRect(x, y, width, getHeight() - y);
+    }
 }
