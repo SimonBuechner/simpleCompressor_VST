@@ -13,6 +13,7 @@
 #include "Parameters.h"
 #include "RotaryKnob.h"
 #include "LevelMeter.h"
+#include "gainMeter.h"
 
 //==============================================================================
 /**
@@ -44,10 +45,11 @@ private:
     RotaryKnob atKnob { "Attack Time", audioProcessor.apvts, attackTimeID };
     RotaryKnob rtKnob { "Release Time", audioProcessor.apvts, releaseTimeID };
     
-    juce::GroupComponent inputGroup, CompressorGroup, ExpanderGroup, timeGroup, outputGroup;
+    juce::GroupComponent inputGroup, CompressorGroup, ExpanderGroup, timeGroup, gainGroup, outputGroup;
     
     LevelMeter inputmeter;
     LevelMeter outputmeter;
+    gainMeter gainmeter;
     
  
 };

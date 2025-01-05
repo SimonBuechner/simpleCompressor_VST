@@ -94,7 +94,7 @@ void KompressorAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     params.prepareToPlay(sampleRate);
     params.reset();
     
-    tav = (1/sampleRate)/(1/sampleRate+params.T_tav);
+    tav = 1-exp(-2.2*(1/sampleRate)/params.T_tav);
     
     levelinL.store(0.0f);
     levelinR.store(0.0f);
@@ -172,8 +172,15 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     float maxL_before = 0.0f;
     float maxR_before = 0.0f;
     
+    float maxRMS_L = 0.0f;
+    float maxRMS_R = 0.0f;
+    
+    float gainL = 0.0f;
+    float gainR = 0.0f;
+    
     float maxL_after = 0.0f;
     float maxR_after = 0.0f;
+    
 
     // iterate through samples
     for (int sample = 0; sample < buffer.getNumSamples(); ++sample) {
@@ -192,6 +199,9 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         // Berechnung der Pegel für L und R
         float X_L = juce::Decibels::gainToDecibels(xrms_L);
         float X_R = juce::Decibels::gainToDecibels(xrms_R);
+        
+        maxRMS_L = std::max(maxRMS_L, std::abs(xrms_L));
+        maxRMS_R = std::max(maxRMS_R, std::abs(xrms_R));
 
         // Gain-Berechnung für L
         float G_L = std::min({0.0f, compSlope * (params.compThreshold - X_L), expSlope * (params.expThreshold - X_L)});
@@ -206,6 +216,9 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         // Attack und Release für R
         float coeff_R = (G_R_lin < params.g_R) ? attackTimeCoeff : releaseTimeCoeff;
         params.g_R = (1 - coeff_R) * params.g_R + coeff_R * G_R_lin;
+        
+        gainL = std::max(gainL, std::abs(params.g_L));
+        gainR = std::max(gainR, std::abs(params.g_R));
 
         // Anwendung der Comp Gain-Werte
         channelDataL[sample] *= params.g_L;
@@ -227,8 +240,14 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     protectYourEars(buffer);
     #endif
     
+    LevelrmsL.store(maxRMS_L);
+    LevelrmsR.store(maxRMS_R);
+    
     levelinL.store(maxL_before);
     levelinR.store(maxR_before);
+    
+    compgainL.store(gainL);
+    compgainR.store(gainR);
     
     leveloutL.store(maxL_after);
     leveloutR.store(maxR_after);

@@ -4,6 +4,8 @@
               addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1">
   <MAINGROUP id="omBkvP" name="Kompressor">
     <GROUP id="{E74C3071-B09F-85AD-2A9F-3582F6E2D547}" name="Source">
+      <FILE id="AAufLX" name="gainMeter.cpp" compile="1" resource="0" file="Source/gainMeter.cpp"/>
+      <FILE id="cCopAQ" name="gainMeter.h" compile="0" resource="0" file="Source/gainMeter.h"/>
       <FILE id="dgiM0l" name="LevelMeter.cpp" compile="1" resource="0" file="Source/LevelMeter.cpp"/>
       <FILE id="F56wrm" name="LevelMeter.h" compile="0" resource="0" file="Source/LevelMeter.h"/>
       <FILE id="JNP43r" name="RotaryKnob.cpp" compile="1" resource="0" file="Source/RotaryKnob.cpp"/>

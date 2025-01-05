@@ -11,7 +11,7 @@
 
 //==============================================================================
 KompressorAudioProcessorEditor::KompressorAudioProcessorEditor (KompressorAudioProcessor& p)
-    : AudioProcessorEditor (&p), audioProcessor (p), inputmeter(p.levelinL,p.levelinR), outputmeter(p.leveloutL, p.leveloutR)
+: AudioProcessorEditor (&p), audioProcessor (p), inputmeter(p.levelinL,p.levelinR), outputmeter(p.leveloutL, p.leveloutR), gainmeter(p.compgainL,p.compgainR)
 {
     // Make sure that before the constructor has finished, you've set the
     // editor's size to whatever you need it to be.
@@ -32,11 +32,16 @@ KompressorAudioProcessorEditor::KompressorAudioProcessorEditor (KompressorAudioP
     ExpanderGroup.addAndMakeVisible(erKnob);
     addAndMakeVisible(ExpanderGroup);
     
-    timeGroup.setText("Attack & Release");
+    timeGroup.setText("Envelope");
     timeGroup.setTextLabelPosition(juce::Justification::horizontallyCentred);
     timeGroup.addAndMakeVisible(atKnob);
     timeGroup.addAndMakeVisible(rtKnob);
     addAndMakeVisible(timeGroup);
+    
+    gainGroup.setText("Gain");
+    gainGroup.setTextLabelPosition(juce::Justification::horizontallyCentred);
+    gainGroup.addAndMakeVisible(gainmeter);
+    addAndMakeVisible(gainGroup);
     
     outputGroup.setText("Output");
     outputGroup.setTextLabelPosition(juce::Justification::horizontallyCentred);
@@ -44,7 +49,7 @@ KompressorAudioProcessorEditor::KompressorAudioProcessorEditor (KompressorAudioP
     outputGroup.addAndMakeVisible(outputmeter);
     addAndMakeVisible(outputGroup);
   
-    setSize(570, 330);
+    setSize(640, 330);
 }
 
 KompressorAudioProcessorEditor::~KompressorAudioProcessorEditor()
@@ -70,8 +75,9 @@ void KompressorAudioProcessorEditor::resized()
     inputGroup.setBounds(10, y, 60, height);
     CompressorGroup.setBounds(80, y, 190, height/2);
     ExpanderGroup.setBounds(80, y + height/2, 190, height/2);
+    gainGroup.setBounds(420, y, 60 , height);
     outputGroup.setBounds(bounds.getWidth() - 160, y, 150, height);
-    timeGroup.setBounds(CompressorGroup.getRight() + 10, y,outputGroup.getX() - CompressorGroup.getRight() - 20, height);
+    timeGroup.setBounds(CompressorGroup.getRight() + 10, y, gainGroup.getX() - CompressorGroup.getRight() - 20, height);
     // Position the knobs inside the groups
     ctKnob.setTopLeftPosition(15, 30);
     crKnob.setTopLeftPosition(105, 30);
@@ -82,6 +88,7 @@ void KompressorAudioProcessorEditor::resized()
     gainKnob.setTopLeftPosition(20, 30);
     
     inputmeter.setBounds(15, 30, 30, height - 50 );
+    gainmeter.setBounds(15, 30, 30, height - 50 );
     outputmeter.setBounds(outputGroup.getWidth() - 45, 30, 30, height - 50 );
     
 }

@@ -61,6 +61,7 @@ void LevelMeter::resized()
 }
 
 void LevelMeter::timerCallback() {
+    
     dbLevelL = juce::Decibels::gainToDecibels(measurementL.load(), clampdB);
     dbLevelR = juce::Decibels::gainToDecibels(measurementR.load(), clampdB);
     
