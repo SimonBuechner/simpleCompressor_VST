@@ -38,7 +38,7 @@ KompressorAudioProcessorEditor::KompressorAudioProcessorEditor (KompressorAudioP
     timeGroup.addAndMakeVisible(rtKnob);
     addAndMakeVisible(timeGroup);
     
-    gainGroup.setText("Gain");
+    gainGroup.setText("Red.");
     gainGroup.setTextLabelPosition(juce::Justification::horizontallyCentred);
     gainGroup.addAndMakeVisible(gainmeter);
     addAndMakeVisible(gainGroup);
@@ -75,7 +75,7 @@ void KompressorAudioProcessorEditor::resized()
     inputGroup.setBounds(10, y, 60, height);
     CompressorGroup.setBounds(80, y, 190, height/2);
     ExpanderGroup.setBounds(80, y + height/2, 190, height/2);
-    gainGroup.setBounds(420, y, 60 , height);
+    gainGroup.setBounds(410, y, 60 , height);
     outputGroup.setBounds(bounds.getWidth() - 160, y, 150, height);
     timeGroup.setBounds(CompressorGroup.getRight() + 10, y, gainGroup.getX() - CompressorGroup.getRight() - 20, height);
     // Position the knobs inside the groups

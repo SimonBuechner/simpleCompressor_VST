@@ -201,6 +201,9 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
 //        float X_L = juce::Decibels::gainToDecibels(xrms_L);
 //        float X_R = juce::Decibels::gainToDecibels(xrms_R);
         
+        maxRMS_L = std::max(maxRMS_L, std::abs(xrms_L));
+        maxRMS_R = std::max(maxRMS_R, std::abs(xrms_R));
+        
         // Quadratwurzel der RMS-Werte berechnen, damit wir decibelToGain verwenden können
         float amplitude_L = std::sqrt(xrms_L);
         float amplitude_R = std::sqrt(xrms_R);
@@ -208,7 +211,6 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         // Berechnung der Pegel
         float X_L = juce::Decibels::gainToDecibels(amplitude_L);
         float X_R = juce::Decibels::gainToDecibels(amplitude_R);
-        
         
         
 

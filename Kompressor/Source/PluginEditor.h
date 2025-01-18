@@ -37,7 +37,7 @@ private:
     
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (KompressorAudioProcessorEditor)
     
-    RotaryKnob gainKnob { "Gain", audioProcessor.apvts, gainParamID  };
+    RotaryKnob gainKnob { "Makeup Gain", audioProcessor.apvts, gainParamID  };
     RotaryKnob ctKnob { "Threshold", audioProcessor.apvts, compThresholdID  };
     RotaryKnob crKnob { "Ratio", audioProcessor.apvts, compRatioID  };
     RotaryKnob etKnob { "Threshold", audioProcessor.apvts, expThresholdID  };
