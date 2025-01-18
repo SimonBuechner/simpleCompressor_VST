@@ -67,7 +67,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add(std::make_unique<juce::AudioParameterFloat>(
         gainParamID,
         "Makeup Gain",
-        juce::NormalisableRange<float> { -24.0f, 12.0f },
+        juce::NormalisableRange<float> { -12.0f, 36.0f },
         0.0f,
         juce::AudioParameterFloatAttributes().withStringFromValueFunction(stringFromDecibels)));
     
