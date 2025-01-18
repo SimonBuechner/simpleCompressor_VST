@@ -24,7 +24,7 @@ Meters:
 - Reduction Gain
 - Output Gain
 
-
+Both the compressor and expander use Root Mean Square (RMS) values to calculate gain adjustments and reduction gain.
 
 ##Compatibility
 
@@ -48,22 +48,22 @@ The plugin can be used in any DAW that accepts VST plugins.
 
 ## Usage
 
-### Compressor:
-    A compressor reduces the dynamic range of an audio signal by attenuating loud parts while leaving quieter parts unaffected (up to a defined threshold). This helps to even out volume inconsistencies and makes the sound more controlled and polished. Key parameters include:
-    - Threshold: The level above which the signal is compressed.
-    - Ratio: Determines the amount of compression applied (e.g., 4:1 means for every 4 dB above the threshold, only 1 dB comes out).
-    - Attack: The time it takes for compression to start after the signal exceeds the threshold.
-    - Release: The time it takes for the compression to stop after the signal drops below the threshold.
-    - Make-up Gain: Boosts the compressed signal to compensate for volume loss.
+Compressor:
+A compressor reduces the dynamic range of an audio signal by attenuating loud parts while leaving quieter parts unaffected (up to a defined threshold). This helps to even out volume inconsistencies and makes the sound more controlled and polished. Key parameters include:
+- Threshold: The level above which the signal is compressed.
+- Ratio: Determines the amount of compression applied (e.g., 4:1 means for every 4 dB above the threshold, only 1 dB comes out). In this compressor the values lay between 1 and 30.
 
-### Expander:
-    An expander increases the dynamic range of an audio signal by attenuating signals below a certain threshold. It makes quiet parts quieter, useful for reducing noise or adding contrast to the sound. Key parameters include:
-    - Threshold: The level below which the signal is expanded.
-    - Ratio: Defines the degree of expansion (e.g., 1:2 means a 1 dB reduction below the threshold results in a 2 dB reduction in output).
-    - Attack and Release: Control how quickly the expansion is applied and released.
+Expander:
+An expander increases the dynamic range of an audio signal by attenuating signals below a certain threshold. It makes quiet parts quieter, useful for reducing noise or adding contrast to the sound. Key parameters include:
+- Threshold: The level below which the signal is expanded.
+- Ratio: Defines the degree of expansion (e.g., 1:2 means a 1 dB reduction below the threshold results in a 2 dB reduction in output).
+
+Both the compressor and the expander rely on the attack and release time.
+- Attack: The time it takes for the compression or expansion to start after the signal exceeds the threshold.
+- Release: The time it takes for the compression or the expansion to stop after the signal drops below the threshold.
 
 Both tools are essential in audio production for managing dynamics and enhancing the clarity and balance of audio signals.
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+
 
 ## Development Process
 
@@ -78,9 +78,6 @@ Using the insights gained from the MATLAB prototype, the compressor and expander
 ## Authors
 - Simon Büchner (https://git.iem.at/s12430485)
 - Lina Campanella (https://git.iem.at/s12401618)
-
-## License
-For open source projects, say how it is licensed.
 
 ## Acknowledgments
 
