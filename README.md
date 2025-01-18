@@ -26,7 +26,7 @@ Meters:
 
 Both the compressor and expander use Root Mean Square (RMS) values to calculate gain adjustments and reduction gain.
 
-##Compatibility
+## Compatibility
 
 The plugin is designed to work on both macOS and Windows platforms. However, it has only been tested on macOS.
 
