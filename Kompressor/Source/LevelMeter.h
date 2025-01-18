@@ -46,6 +46,8 @@ private:
     float dbLevelR;
 
 
-    std::atomic<float>& measurementL; std::atomic<float>& measurementR;
+    std::atomic<float>& measurementL;
+    std::atomic<float>& measurementR;
+    
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LevelMeter)
 };

@@ -63,7 +63,7 @@ public:
     float releaseTimeCoeff = 0;
     float sampleRate = 44100;
     
-    std::atomic<float> levelinL, levelinR,leveloutL, leveloutR ;
+    std::atomic<float> levelinL, levelinR,leveloutL, leveloutR, compgainL, compgainR, LevelrmsL, LevelrmsR ;
 
     juce::AudioProcessorValueTreeState apvts {
             *this, nullptr, "Parameters", Parameters::createParameterLayout()
