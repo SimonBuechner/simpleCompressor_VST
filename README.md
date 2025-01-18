@@ -1,6 +1,6 @@
 # EXPCompressor
 
-![EXPCompressor](img/screenshot.png)
+![EXPCompressor](img/EXPCompressor.png)
 
 
 ## Description
