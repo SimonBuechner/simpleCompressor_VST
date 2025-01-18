@@ -87,7 +87,4 @@ private:
 
     juce::AudioParameterFloat* releaseTimeParam;
     juce::LinearSmoothedValue<float> releaseTimeSmoother;
-    
-    
-   
 };

@@ -99,18 +99,12 @@ void KompressorAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     tav = 1-exp(-2.2*(1/sampleRate)/params.T_tav);
 
     
-    
-    
-    
     levelinL.store(0.0f);
     levelinR.store(0.0f);
     
     leveloutL.store(0.0f);
     leveloutR.store(0.0f);
    
-    
-    
-    
     
 }
 
@@ -196,9 +190,20 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         xrms_L = (1 - tav) * xrms_L + tav * channelDataL[sample] * channelDataL[sample];
         xrms_R = (1 - tav) * xrms_R + tav * channelDataR[sample] * channelDataR[sample];
 
-        // Berechnung der Pegel für L und R
-        float X_L = juce::Decibels::gainToDecibels(xrms_L);
-        float X_R = juce::Decibels::gainToDecibels(xrms_R);
+//        // Berechnung der Pegel für L und R
+//        float X_L = juce::Decibels::gainToDecibels(xrms_L);
+//        float X_R = juce::Decibels::gainToDecibels(xrms_R);
+        
+        // Quadratwurzel der RMS-Werte berechnen, damit wir decibelToGain verwenden können
+        float amplitude_L = std::sqrt(xrms_L);
+        float amplitude_R = std::sqrt(xrms_R);
+
+        // Berechnung der Pegel
+        float X_L = juce::Decibels::gainToDecibels(amplitude_L);
+        float X_R = juce::Decibels::gainToDecibels(amplitude_R);
+        
+        
+        
 
         // Gain-Berechnung für L
         float G_L = std::min({0.0f, compSlope * (params.compThreshold - X_L), expSlope * (params.expThreshold - X_L)});
