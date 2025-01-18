@@ -1,6 +1,6 @@
 # EXPCompressor
 
-![Plugin Screenshot](assets/screenshot.png)
+![EXPCompressor](img/screenshot.png)
 
 
 ## Description
