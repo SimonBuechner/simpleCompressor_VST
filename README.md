@@ -4,9 +4,7 @@
 
 
 ## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-This repository contains a Compressor and Expander VST Plugin developed using the JUCE framework. The project is the result of collaborative work by Lina Campanella and Simon Büchner. The plugin provides dynamic audio processing tools for use in any Digital Audio Workstation (DAW) that supports VST plugins.
+This repository contains a basic Compressor and Expander VST Plugin developed using the JUCE framework. The plugin provides dynamic audio processing tools for use in any Digital Audio Workstation (DAW) that supports VST plugins.
 
 ## Features
 
@@ -35,11 +33,6 @@ The plugin is designed to work on both macOS and Windows platforms. However, it 
 The plugin can be used in any DAW that accepts VST plugins.
 
 
-## Visuals
-This is what the Plug in looks like:
-
-
-
 ## Installation
 
 1. Clone the repository:
@@ -52,7 +45,24 @@ This is what the Plug in looks like:
 
 4. Load the plugin in your DAW and start using the EXPcompressor.
 
+
 ## Usage
+
+### Compressor:
+    A compressor reduces the dynamic range of an audio signal by attenuating loud parts while leaving quieter parts unaffected (up to a defined threshold). This helps to even out volume inconsistencies and makes the sound more controlled and polished. Key parameters include:
+    - Threshold: The level above which the signal is compressed.
+    - Ratio: Determines the amount of compression applied (e.g., 4:1 means for every 4 dB above the threshold, only 1 dB comes out).
+    - Attack: The time it takes for compression to start after the signal exceeds the threshold.
+    - Release: The time it takes for the compression to stop after the signal drops below the threshold.
+    - Make-up Gain: Boosts the compressed signal to compensate for volume loss.
+
+### Expander:
+    An expander increases the dynamic range of an audio signal by attenuating signals below a certain threshold. It makes quiet parts quieter, useful for reducing noise or adding contrast to the sound. Key parameters include:
+    - Threshold: The level below which the signal is expanded.
+    - Ratio: Defines the degree of expansion (e.g., 1:2 means a 1 dB reduction below the threshold results in a 2 dB reduction in output).
+    - Attack and Release: Control how quickly the expansion is applied and released.
+
+Both tools are essential in audio production for managing dynamics and enhancing the clarity and balance of audio signals.
 Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
 ## Development Process
