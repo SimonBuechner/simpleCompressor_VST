@@ -1,6 +1,6 @@
 # EXPCompressor
 
-<img src="img/EXPCompressor.png" alt="EXPCompressor" width="400"/>
+<img src="img/EXPCompressor.png" alt="EXPCompressor" width="500"/>
 
 
 ## Description
@@ -56,7 +56,7 @@ A compressor reduces the dynamic range of an audio signal by attenuating loud pa
 Expander:
 An expander increases the dynamic range of an audio signal by attenuating signals below a certain threshold. It makes quiet parts quieter, useful for reducing noise or adding contrast to the sound. Key parameters include:
 - Threshold: The level below which the signal is expanded.
-- Ratio: Defines the degree of expansion (e.g., 1:2 means a 1 dB reduction below the threshold results in a 2 dB reduction in output).
+- Ratio: Defines the degree of expansion (e.g., 1:2 means a 1 dB reduction below the threshold results in a 2 dB reduction in output). In this expander the values lay between 0 and 1.
 
 Both the compressor and the expander rely on the attack and release time.
 - Attack: The time it takes for the compression or expansion to start after the signal exceeds the threshold.
