@@ -1,6 +1,6 @@
 # EXPCompressor
 
-![EXPCompressor](img/EXPCompressor.png)
+<img src="img/EXPCompressor.png" alt="EXPCompressor" width="400"/>
 
 
 ## Description
