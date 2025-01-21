@@ -43,20 +43,20 @@ public:
     
     
     // TAV muss aus samplerate geupdated werden
-    static constexpr float T_tav = 0.01f; // Glättungsfenster 100ms
+    static constexpr float T_tav = 0.01f; // Glättungsfenster 10ms
     
     
     float g_L = 1; //gain (muss über mehrere Samples und Blöcke gemerkt bleiben und deswegen nicht statisch sein)
     float g_R = 1;
     
-    float compThreshold = -35;
-    float compRatio = 10;
-    float expThreshold = -60;
-    float expRatio = 0.1;
+    float compThreshold;
+    float compRatio;
+    float expThreshold;
+    float expRatio;
     
     //check time with samplerate
-    float attackTime = 0.03f;
-    float releaseTime = 0.003f;
+    float attackTime;
+    float releaseTime;
     
     
     //float  shadow_channelDataL;

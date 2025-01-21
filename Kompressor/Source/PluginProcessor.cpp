@@ -90,13 +90,13 @@ void KompressorAudioProcessor::changeProgramName (int index, const juce::String&
 //==============================================================================
 void KompressorAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    //params.sampleRate = sampleRate;
     params.prepareToPlay(sampleRate);
     params.reset();
     
-    //tav = (1/sampleRate)/(1/sampleRate+params.T_tav);
+    //float T_tav2 = 0.01;
     
     tav = 1-exp(-2.2*(1/sampleRate)/params.T_tav);
+
 
     
     levelinL.store(0.0f);
@@ -197,9 +197,6 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         xrms_L = (1 - tav) * xrms_L + tav * channelDataL[sample] * channelDataL[sample];
         xrms_R = (1 - tav) * xrms_R + tav * channelDataR[sample] * channelDataR[sample];
 
-//        // Berechnung der Pegel für L und R
-//        float X_L = juce::Decibels::gainToDecibels(xrms_L);
-//        float X_R = juce::Decibels::gainToDecibels(xrms_R);
         
         maxRMS_L = std::max(maxRMS_L, std::abs(xrms_L));
         maxRMS_R = std::max(maxRMS_R, std::abs(xrms_R));

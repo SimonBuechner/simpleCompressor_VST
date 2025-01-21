@@ -58,10 +58,10 @@ public:
     float xrms_L = 0;
     float xrms_R = 0;
     
-    float tav = 0;
+    float tav;
     float attackTimeCoeff = 0;
     float releaseTimeCoeff = 0;
-    float sampleRate = 44100;
+    float sampleRate;
     
     std::atomic<float> levelinL, levelinR,leveloutL, leveloutR, compgainL, compgainR, LevelrmsL, LevelrmsR ;
 
