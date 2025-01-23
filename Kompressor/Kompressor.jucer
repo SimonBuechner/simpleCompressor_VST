@@ -3,7 +3,12 @@
 <JUCERPROJECT id="X9JoYa" name="Kompressor" projectType="audioplug" useAppConfig="0"
               addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1">
   <MAINGROUP id="omBkvP" name="Kompressor">
+    <GROUP id="{A0EF50C4-020D-B57D-FA73-254CFFBC4F84}" name="Assets">
+      <FILE id="xZgoIN" name="Lato-Medium.ttf" compile="0" resource="1" file="../../getting-started-book-main/Resources/Lato-Medium.ttf"/>
+    </GROUP>
     <GROUP id="{E74C3071-B09F-85AD-2A9F-3582F6E2D547}" name="Source">
+      <FILE id="XtC3C7" name="LookAndFeel.cpp" compile="1" resource="0" file="Source/LookAndFeel.cpp"/>
+      <FILE id="oIrGE9" name="LookAndFeel.h" compile="0" resource="0" file="Source/LookAndFeel.h"/>
       <FILE id="AAufLX" name="gainMeter.cpp" compile="1" resource="0" file="Source/gainMeter.cpp"/>
       <FILE id="cCopAQ" name="gainMeter.h" compile="0" resource="0" file="Source/gainMeter.h"/>
       <FILE id="dgiM0l" name="LevelMeter.cpp" compile="1" resource="0" file="Source/LevelMeter.cpp"/>

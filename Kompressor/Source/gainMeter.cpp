@@ -27,31 +27,23 @@ gainMeter::~gainMeter()
 
 void gainMeter::paint (juce::Graphics& g)
 {
-    /* This demo code just fills the component's background and
-       draws some placeholder text to get you started.
 
-       You should replace everything in this method with your own
-       drawing code..
-    */
-    
     const auto bounds = getLocalBounds();
 
-    g.fillAll(juce::Colours::black);   // clear the background
+    g.fillAll(Colors::GainMeter::background);
+    g.setFont(Fonts::getFont(10.0f));
 
-    g.setFont (juce::FontOptions (8.0f));
-    for (float db = maxdB; db >= mindB; db -= stepdB)
-    {
+    for (float db = maxdB; db >= mindB; db -= stepdB) {
         int y = positionForLevel(db);
-        g.setColour(juce::Colours::grey);
-        g.fillRect(0, y, 30, 1);
-        g.setColour(juce::Colours::white);
-       // g.drawSingleLineText(juce::String(int(db)), bounds.getWidth(), y + 3,
-                           //  juce::Justification::right);
+        g.setColour(Colors::GainMeter::tickLine);
+        g.fillRect(0, y, 16, 1);
+        g.setColour(Colors::GainMeter::tickLabel);
+        g.drawSingleLineText(juce::String(int(db)), bounds.getWidth(), y + 3, juce::Justification::right);
     }
 
     
-    drawLevel(g, dbLevelL, 3, 10);
-    drawLevel(g, dbLevelR, 17, 10);
+    drawLevel(g, dbLevelL, 0, 7);
+    drawLevel(g, dbLevelR, 9, 7);
 }
 
 void gainMeter::resized()
@@ -73,7 +65,7 @@ void gainMeter::timerCallback() {
 void gainMeter::drawLevel(juce::Graphics& g, float level, int x, int width)
 {
     int y = positionForLevel(level);
-    DBG("gainMeter: " << level);
+    //DBG("gainMeter: " << level);
 
     int y0 = 0; //positionForLevel(0.0f);
     g.setColour(juce::Colours::white);

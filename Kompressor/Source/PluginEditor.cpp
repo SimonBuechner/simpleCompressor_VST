@@ -15,6 +15,9 @@ KompressorAudioProcessorEditor::KompressorAudioProcessorEditor (KompressorAudioP
 {
     // Make sure that before the constructor has finished, you've set the
     // editor's size to whatever you need it to be.
+    setLookAndFeel(&mainLF);
+    
+    
     inputGroup.setText("Input");
     inputGroup.setTextLabelPosition(juce::Justification::horizontallyCentred);
     inputGroup.addAndMakeVisible(inputmeter);
@@ -54,13 +57,14 @@ KompressorAudioProcessorEditor::KompressorAudioProcessorEditor (KompressorAudioP
 
 KompressorAudioProcessorEditor::~KompressorAudioProcessorEditor()
 {
+    setLookAndFeel(nullptr);
 }
 
 //==============================================================================
 void KompressorAudioProcessorEditor::paint (juce::Graphics& g)
 {
     // (Our component is opaque, so we must completely fill the background with a solid colour)
-    g.fillAll(juce::Colours::darkgrey);
+    g.fillAll(Colors::background);
 
 }
 
