@@ -17,7 +17,6 @@ KompressorAudioProcessorEditor::KompressorAudioProcessorEditor (KompressorAudioP
     // editor's size to whatever you need it to be.
     setLookAndFeel(&mainLF);
     
-    
     inputGroup.setText("Input");
     inputGroup.setTextLabelPosition(juce::Justification::horizontallyCentred);
     inputGroup.addAndMakeVisible(inputmeter);
@@ -66,6 +65,8 @@ void KompressorAudioProcessorEditor::paint (juce::Graphics& g)
     // (Our component is opaque, so we must completely fill the background with a solid colour)
     g.fillAll(Colors::background);
 
+    
+    //auto image = juce::ImageCache::getFromMemory( BinaryData::Logo_png, BinaryData::Logo_pngSize); int destWidth = image.getWidth() / 2; int destHeight = image.getHeight() / 2; g.drawImage(image, getWidth() / 2 - destWidth / 2, 0, destWidth, destHeight, 0, 0, image.getWidth(), image.getHeight());
 }
 
 void KompressorAudioProcessorEditor::resized()
@@ -88,7 +89,7 @@ void KompressorAudioProcessorEditor::resized()
     etKnob.setTopLeftPosition(15, 30);
     erKnob.setTopLeftPosition(105, 30);
     atKnob.setTopLeftPosition(25, 30);
-    rtKnob.setTopLeftPosition(25, height/2 +10);
+    rtKnob.setTopLeftPosition(25, height/2 +30);
     gainKnob.setTopLeftPosition(20, 30);
     
     inputmeter.setBounds(15, 30, 30, height - 50 );

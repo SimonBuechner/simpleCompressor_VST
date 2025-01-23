@@ -14,7 +14,7 @@
 
 namespace Colors
 {
-    const juce::Colour background { 245, 220, 235 };
+    const juce::Colour background { 240, 220, 235 };
     const juce::Colour header { 40, 40, 40 };
 
     namespace Knob
@@ -34,8 +34,8 @@ namespace Colors
 
     namespace Group
     {
-        const juce::Colour label { 160, 155, 150 };
-        const juce::Colour outline { 235, 230, 225 };
+        const juce::Colour label { 90, 90, 90 };
+        const juce::Colour outline { 255, 235, 250 };
     }
 
     namespace Button

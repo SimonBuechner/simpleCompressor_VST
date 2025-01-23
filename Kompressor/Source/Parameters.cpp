@@ -81,7 +81,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add(std::make_unique<juce::AudioParameterFloat>(
         compRatioID,
         "Compressor Ratio",
-        juce::NormalisableRange<float> { 1.0f, 30.0f, 0.1f, 0.25f },
+        juce::NormalisableRange<float> { 1.0f, 40.0f, 0.01f, 0.4f },
         1.0f,
         juce::AudioParameterFloatAttributes().withStringFromValueFunction(stringFromRatio)));
     
