@@ -38,7 +38,7 @@ public:
     void update() noexcept;
     void smoothen() noexcept;
     
-    float gain = 0.0f;
+    float gain;
     
     
     
@@ -46,8 +46,8 @@ public:
     static constexpr float T_tav = 0.01f; // Glättungsfenster 10ms
     
     
-    float g_L = 1; //gain (muss über mehrere Samples und Blöcke gemerkt bleiben und deswegen nicht statisch sein)
-    float g_R = 1;
+    double g_L = 1; //gain (muss über mehrere Samples und Blöcke gemerkt bleiben und deswegen nicht statisch sein)
+    double g_R = 1;
     
     float compThreshold;
     float compRatio;

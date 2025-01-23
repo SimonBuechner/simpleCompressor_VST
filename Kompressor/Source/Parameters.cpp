@@ -139,7 +139,6 @@ void Parameters::reset() noexcept
     gainSmoother.setCurrentAndTargetValue(juce::Decibels::decibelsToGain(gainParam->get()));
     
     
-    //in ms?
     compThreshold = 0.0f;
     compThresholdSmoother.setCurrentAndTargetValue(compThresholdParam->get());
     

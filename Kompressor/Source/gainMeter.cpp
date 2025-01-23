@@ -12,7 +12,8 @@
 #include "gainMeter.h"
 
 //==============================================================================
-gainMeter::gainMeter(std::atomic<float>& measurementL_, std::atomic<float>& measurementR_)  : measurementL(measurementL_), measurementR(measurementR_), dbLevelL(clampdB), dbLevelR(clampdB)
+gainMeter::gainMeter(std::atomic<float>& measurementL_, std::atomic<float>& measurementR_)
+    : dbLevelL(clampdB), dbLevelR(clampdB), measurementL(measurementL_), measurementR(measurementR_)
 {
     // In your constructor, you should add any child components, and
     // initialise any special settings that your component needs.

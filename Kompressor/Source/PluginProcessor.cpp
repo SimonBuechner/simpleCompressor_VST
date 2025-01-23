@@ -88,15 +88,17 @@ void KompressorAudioProcessor::changeProgramName (int index, const juce::String&
 }
 
 //==============================================================================
-void KompressorAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
+void KompressorAudioProcessor::prepareToPlay (double NewsampleRate, int samplesPerBlock)
 {
+    // Schattenwirkung verhindern
+    sampleRate = NewsampleRate;
+    
     params.prepareToPlay(sampleRate);
     params.reset();
     
     //float T_tav2 = 0.01;
     
-    tav = 1-exp(-2.2*(1/sampleRate)/params.T_tav);
-
+     tav = 1.0 - exp(-2.2 * (1.0 / sampleRate) / params.T_tav);
 
     
     levelinL.store(0.0f);
@@ -167,17 +169,17 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     float* channelDataR = buffer.getWritePointer(1);
     
     //calculate Slope from Ratio, local
-    float compSlope = 1-1/params.compRatio;
-    float expSlope = 1-1/params.expRatio;
+    double compSlope = 1-1/params.compRatio;
+    double expSlope = 1-1/params.expRatio;
     
-    float maxL_before = 0.0f;
-    float maxR_before = 0.0f;
+    double maxL_before = 0.0;
+    double maxR_before = 0.0;
     
-    float maxRMS_L = 0.0f;
-    float maxRMS_R = 0.0f;
+    double maxRMS_L = 0.0f;
+    double maxRMS_R = 0.0f;
     
-    float gainL = 0.0f;
-    float gainR = 0.0f;
+    double gainL = 0.0;
+    double gainR = 0.0;
     
     float maxL_after = 0.0f;
     float maxR_after = 0.0f;
@@ -187,42 +189,54 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     for (int sample = 0; sample < buffer.getNumSamples(); ++sample) {
         params.smoothen();
         
-        float inL = channelDataL[sample];
-        float inR = channelDataL[sample];
+        double inL = channelDataL[sample];
+        double inR = channelDataL[sample];
         
         maxL_before = std::max(maxL_before, std::abs(inL));
         maxR_before = std::max(maxR_before, std::abs(inR));
         
         // Rekursive Glättung für L und R
-        xrms_L = (1 - tav) * xrms_L + tav * channelDataL[sample] * channelDataL[sample];
-        xrms_R = (1 - tav) * xrms_R + tav * channelDataR[sample] * channelDataR[sample];
+        xrms_L = (1 - tav) * xrms_L + tav * (inL*inL);
+        xrms_R = (1 - tav) * xrms_R + tav * (inR*inR);
 
         
         maxRMS_L = std::max(maxRMS_L, std::abs(xrms_L));
         maxRMS_R = std::max(maxRMS_R, std::abs(xrms_R));
         
         // Quadratwurzel der RMS-Werte berechnen, damit wir decibelToGain verwenden können
-        float amplitude_L = std::sqrt(xrms_L);
-        float amplitude_R = std::sqrt(xrms_R);
+        double amplitude_L = std::sqrt(xrms_L);
+        double amplitude_R = std::sqrt(xrms_R);
 
         // Berechnung der Pegel
-        float X_L = juce::Decibels::gainToDecibels(amplitude_L);
-        float X_R = juce::Decibels::gainToDecibels(amplitude_R);
+        double X_L = juce::Decibels::gainToDecibels(amplitude_L);
+        double X_R = juce::Decibels::gainToDecibels(amplitude_R);
         
         
 
         // Gain-Berechnung für L
-        float G_L = std::min({0.0f, compSlope * (params.compThreshold - X_L), expSlope * (params.expThreshold - X_L)});
-        float G_L_lin = juce::Decibels::decibelsToGain(G_L);
+        double G_L = std::min({0.0, compSlope * (params.compThreshold - X_L), expSlope * (params.expThreshold - X_L)});
+        G_L = std::max(G_L, -120.0); //limit expander reduction
+        double G_L_lin = juce::Decibels::decibelsToGain(G_L);
         // Gain-Berechnung für R
-        float G_R = std::min({0.0f, compSlope * (params.compThreshold - X_R), expSlope * (params.expThreshold - X_R)});
-        float G_R_lin = juce::Decibels::decibelsToGain(G_R);
+        double G_R = std::min({0.0, compSlope * (params.compThreshold - X_R), expSlope * (params.expThreshold - X_R)});
+        G_R = std::max(G_R, -120.0); // limit expander redcution
+        double G_R_lin = juce::Decibels::decibelsToGain(G_R);
 
         // Attack und Release für L
-        float coeff_L = (G_L_lin < params.g_L) ? attackTimeCoeff : releaseTimeCoeff;
+        double coeff_L;
+        if (G_L_lin < params.g_L) {
+            coeff_L = attackTimeCoeff;
+        } else {
+            coeff_L = releaseTimeCoeff;
+        }
         params.g_L = (1 - coeff_L) * params.g_L + coeff_L * G_L_lin;
         // Attack und Release für R
-        float coeff_R = (G_R_lin < params.g_R) ? attackTimeCoeff : releaseTimeCoeff;
+        double coeff_R;
+        if (G_R_lin < params.g_R) {
+            coeff_R = attackTimeCoeff;
+        } else {
+            coeff_R = releaseTimeCoeff;
+        }
         params.g_R = (1 - coeff_R) * params.g_R + coeff_R * G_R_lin;
         
         gainL = std::max(gainL, std::abs(params.g_L));
