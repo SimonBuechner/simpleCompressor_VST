@@ -245,11 +245,12 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         // Anwendung der Comp Gain-Werte
         channelDataL[sample] *= params.g_L;
         channelDataR[sample] *= params.g_R;
+
         
         // Apply Makeup Gain
         float outL = channelDataL[sample] * params.gain;
         float outR = channelDataR[sample] * params.gain;
-        
+      
         channelDataL[sample] = outL;
         channelDataR[sample] = outR;
         

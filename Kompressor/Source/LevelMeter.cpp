@@ -14,7 +14,7 @@
 
 //==============================================================================
 LevelMeter::LevelMeter(std::atomic<float>& measurementL_, std::atomic<float>& measurementR_)
-    : dbLevelL(clampdB), dbLevelR(clampdB), measurementL(measurementL_), measurementR(measurementR_)
+: dbLevelL(clampdB), dbLevelR(clampdB), measurementL(measurementL_), measurementR(measurementR_)
 {
     setOpaque(true);
     startTimerHz(60);

@@ -15,6 +15,7 @@
 #include "LevelMeter.h"
 #include "gainMeter.h"
 #include "LookAndFeel.h"
+#include "DoubleLevelMeter.h"
 
 //==============================================================================
 /**
@@ -48,10 +49,9 @@ private:
     
     juce::GroupComponent inputGroup, CompressorGroup, ExpanderGroup, timeGroup, gainGroup, outputGroup;
     
-    LevelMeter inputmeter;
+    DoubleLevelMeter inputmeter;
     LevelMeter outputmeter;
     gainMeter gainmeter;
-    
     
     
     MainLookAndFeel mainLF;
