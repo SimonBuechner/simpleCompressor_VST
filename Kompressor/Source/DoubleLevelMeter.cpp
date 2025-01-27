@@ -98,7 +98,7 @@ void DoubleLevelMeter::drawLevel(juce::Graphics& g, float peaklevel, float rmsle
         g.fillRect(x, y0, width, getHeight() - y0);
     } else if (rmsY < getHeight())
     {
-        g.setColour(Colors::LevelMeter::levelOK.withAlpha(1.0f));
+        g.setColour(Colors::LevelMeter::RMS.withAlpha(1.0f));
         g.fillRect(x, rmsY, width, getHeight() - rmsY);
     }
 }
