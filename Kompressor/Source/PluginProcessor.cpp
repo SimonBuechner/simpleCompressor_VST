@@ -184,6 +184,9 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     float maxL_after = 0.0f;
     float maxR_after = 0.0f;
     
+    float out_xrms_L = 0.0f;
+    float out_xrms_R = 0.0f;
+    
 
     // iterate through samples
     for (int sample = 0; sample < buffer.getNumSamples(); ++sample) {
@@ -245,7 +248,7 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         // Anwendung der Comp Gain-Werte
         channelDataL[sample] *= params.g_L;
         channelDataR[sample] *= params.g_R;
-
+        
         
         // Apply Makeup Gain
         float outL = channelDataL[sample] * params.gain;
@@ -253,6 +256,11 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
       
         channelDataL[sample] = outL;
         channelDataR[sample] = outR;
+        
+        // Rekursive Glättung für L und R
+        out_xrms_L = (1 - tav) * out_xrms_L + tav * (outL*outL);
+        out_xrms_R = (1 - tav) * out_xrms_R + tav * (outR*outR);
+
         
         maxL_after = std::max(maxL_after, std::abs(outL));
         maxR_after = std::max(maxR_after, std::abs(outR));
@@ -271,6 +279,9 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     
     compgainL.store(gainL);
     compgainR.store(gainR);
+    
+    LeveloutrmsL.store(out_xrms_L);
+    LeveloutrmsR.store(out_xrms_R);
     
     leveloutL.store(maxL_after);
     leveloutR.store(maxR_after);

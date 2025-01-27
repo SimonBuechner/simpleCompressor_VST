@@ -79,13 +79,13 @@ void DoubleLevelMeter::drawLevel(juce::Graphics& g, float peaklevel, float rmsle
     if (peaklevel > 0.0f)
     {
         int y0 = positionForLevel(0.0f);
-        g.setColour(Colors::LevelMeter::tooLoud.withAlpha(0.5f));
+        g.setColour(Colors::LevelMeter::tooLoud.withAlpha(0.8f));
         g.fillRect(x, peakY, width, y0 - peakY);
-        g.setColour(juce::Colours::green.withAlpha(0.5f));
+        g.setColour(juce::Colours::green.withAlpha(0.8f));
         g.fillRect(x, y0, width, getHeight() - y0);
     } else if (peakY < getHeight())
     {
-        g.setColour(Colors::LevelMeter::levelOK.withAlpha(0.5f));
+        g.setColour(Colors::LevelMeter::levelOK.withAlpha(0.8f));
         g.fillRect(x, peakY, width, getHeight() - peakY);
     }
     int rmsY = positionForLevel(rmslevel);

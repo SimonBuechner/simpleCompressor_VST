@@ -50,7 +50,7 @@ private:
     juce::GroupComponent inputGroup, CompressorGroup, ExpanderGroup, timeGroup, gainGroup, outputGroup;
     
     DoubleLevelMeter inputmeter;
-    LevelMeter outputmeter;
+    DoubleLevelMeter outputmeter;
     gainMeter gainmeter;
     
     
