@@ -58,6 +58,9 @@ public:
     double xrms_L = 0;
     double xrms_R = 0;
     
+    double g_L;
+    double g_R;
+    
     double tav;
     double attackTimeCoeff;
     double releaseTimeCoeff;

@@ -98,7 +98,7 @@ void KompressorAudioProcessor::prepareToPlay (double NewsampleRate, int samplesP
     
     //float T_tav2 = 0.01;
     
-     tav = 1.0 - exp(-2.2 * (1.0 / sampleRate) / params.T_tav);
+    tav = 1.0 - exp(-2.2 * (1.0 / sampleRate) / params.T_tav);
 
     
     levelinL.store(0.0f);
@@ -106,6 +106,9 @@ void KompressorAudioProcessor::prepareToPlay (double NewsampleRate, int samplesP
     
     leveloutL.store(0.0f);
     leveloutR.store(0.0f);
+    
+    g_L = 1;
+    g_R = 1;
    
     
 }
@@ -123,10 +126,6 @@ bool KompressorAudioProcessor::isBusesLayoutSupported (const BusesLayout& layout
     juce::ignoreUnused (layouts);
     return true;
   #else
-    // This is the place where you check if the layout is supported.
-    // In this template code we only support mono or stereo.
-    // Some plugin hosts, such as certain GarageBand versions, will only
-    // load plugins that support stereo bus layouts.
     if (layouts.getMainOutputChannelSet() != juce::AudioChannelSet::mono()
      && layouts.getMainOutputChannelSet() != juce::AudioChannelSet::stereo())
         return false;
@@ -148,12 +147,7 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     auto totalNumInputChannels  = getTotalNumInputChannels();
     auto totalNumOutputChannels = getTotalNumOutputChannels();
 
-    // In case we have more outputs than inputs, this code clears any output
-    // channels that didn't contain input data, (because these aren't
-    // guaranteed to be empty - they may contain garbage).
-    // This is here to avoid people getting screaming feedback
-    // when they first compile a plugin, but obviously you don't need to keep
-    // this code if your algorithm always overwrites all the output channels.
+
     for (auto i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
         buffer.clear (i, 0, buffer.getNumSamples());
     
@@ -163,6 +157,7 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
 
     attackTimeCoeff = 1-exp(-2.2/(sampleRate*(params.attackTime/1000)));
     releaseTimeCoeff = 1-exp(-2.2/(sampleRate*(params.releaseTime/1000)));
+
     
 
     float* channelDataL = buffer.getWritePointer(0);
@@ -193,7 +188,7 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         params.smoothen();
         
         double inL = channelDataL[sample];
-        double inR = channelDataL[sample];
+        double inR = channelDataR[sample];
         
         maxL_before = std::max(maxL_before, std::abs(inL));
         maxR_before = std::max(maxR_before, std::abs(inR));
@@ -218,36 +213,39 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
 
         // Gain-Berechnung für L
         double G_L = std::min({0.0, compSlope * (params.compThreshold - X_L), expSlope * (params.expThreshold - X_L)});
-        G_L = std::max(G_L, -120.0); //limit expander reduction
+        G_L = std::max(G_L, -160.0); //limit expander reduction to 160dB
         double G_L_lin = juce::Decibels::decibelsToGain(G_L);
         // Gain-Berechnung für R
         double G_R = std::min({0.0, compSlope * (params.compThreshold - X_R), expSlope * (params.expThreshold - X_R)});
-        G_R = std::max(G_R, -120.0); // limit expander redcution
+        G_R = std::max(G_R, -160.0); // limit expander redcution to 160dB
         double G_R_lin = juce::Decibels::decibelsToGain(G_R);
 
+        
         // Attack und Release für L
         double coeff_L;
-        if (G_L_lin < params.g_L) {
+        if (G_L_lin < g_L) {
             coeff_L = attackTimeCoeff;
         } else {
             coeff_L = releaseTimeCoeff;
         }
-        params.g_L = (1 - coeff_L) * params.g_L + coeff_L * G_L_lin;
+        g_L = (1 - coeff_L) * g_L + coeff_L * G_L_lin;
+        
+        
         // Attack und Release für R
         double coeff_R;
-        if (G_R_lin < params.g_R) {
+        if (G_R_lin < g_R) {
             coeff_R = attackTimeCoeff;
         } else {
             coeff_R = releaseTimeCoeff;
         }
-        params.g_R = (1 - coeff_R) * params.g_R + coeff_R * G_R_lin;
+        g_R = (1 - coeff_R) * g_R + coeff_R * G_R_lin;
         
-        gainL = std::max(gainL, std::abs(params.g_L));
-        gainR = std::max(gainR, std::abs(params.g_R));
+        gainL = std::max(gainL, std::abs(g_L));
+        gainR = std::max(gainR, std::abs(g_R));
 
         // Anwendung der Comp Gain-Werte
-        channelDataL[sample] *= params.g_L;
-        channelDataR[sample] *= params.g_R;
+        channelDataL[sample] *= g_L;
+        channelDataR[sample] *= g_R;
         
         
         // Apply Makeup Gain
@@ -303,16 +301,7 @@ juce::AudioProcessorEditor* KompressorAudioProcessor::createEditor()
 void KompressorAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     copyXmlToBinary(*apvts.copyState().createXml(), destData);
-    // You should use this method to store your parameters in the memory block.
-    // You could do that either as raw data, or use the XML or ValueTree classes
-    // as intermediaries to make it easy to save and load complex data.
     
-    
-    
-    
-    
-    
-    // Hier parameter festschreiben für projektspeichern
 }
 
 void KompressorAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
@@ -321,8 +310,7 @@ void KompressorAudioProcessor::setStateInformation (const void* data, int sizeIn
     if (xml.get() != nullptr && xml->hasTagName(apvts.state.getType())) {
             apvts.replaceState(juce::ValueTree::fromXml(*xml));
     }
-    // You should use this method to restore your parameters from this memory block,
-    // whose contents will have been created by the getStateInformation() call.
+
 }
 
 //==============================================================================
