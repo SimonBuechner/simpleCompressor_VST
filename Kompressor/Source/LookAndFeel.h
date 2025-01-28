@@ -53,7 +53,8 @@ namespace Colors
         const juce::Colour tickLine { 200, 200, 200 };
         const juce::Colour tickLabel { 80, 80, 80 };
         const juce::Colour tooLoud { 226, 74, 81 };
-        const juce::Colour levelOK { 65, 206, 88 };
+        const juce::Colour levelOK { 224, 157, 187 };
+        const juce::Colour RMS { 177, 101, 135 }; // same colour as knob traces
     }
     namespace GainMeter
     {
