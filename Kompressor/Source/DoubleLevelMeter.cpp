@@ -3,7 +3,7 @@
 
     DoubleLevelMeter.cpp
     Created: 23 Jan 2025 9:25:12pm
-    Author:  Lina
+    Author:  Lina & Simon
 
   ==============================================================================
 */
@@ -66,8 +66,10 @@ void DoubleLevelMeter::timerCallback() {
     
     dbLevelL = juce::Decibels::gainToDecibels(PeakL.load(), clampdB);
     dbLevelR = juce::Decibels::gainToDecibels(PeakL.load(), clampdB);
-    dbLevelrmsL = juce::Decibels::gainToDecibels(RMSL.load(), clampdB);
-    dbLevelrmsR = juce::Decibels::gainToDecibels(RMSR.load(), clampdB);
+    
+    // claculate RMS Level for energy-value (rms)
+    dbLevelrmsL = 10.0f * std::log10(std::max(RMSL.load(), clampdB));
+    dbLevelrmsR = 10.0f * std::log10(std::max(RMSR.load(), clampdB));
     
     repaint();
     

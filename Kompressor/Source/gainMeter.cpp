@@ -3,7 +3,7 @@
 
     gainMeter.cpp
     Created: 21 Dec 2024 7:20:29pm
-    Author:  Lina
+    Author:  Lina & Simon
 
   ==============================================================================
 */
@@ -66,7 +66,6 @@ void gainMeter::timerCallback() {
 void gainMeter::drawLevel(juce::Graphics& g, float level, int x, int width)
 {
     int y = positionForLevel(level);
-    //DBG("gainMeter: " << level);
 
     int y0 = 0; //positionForLevel(0.0f);
     g.setColour(juce::Colours::white);

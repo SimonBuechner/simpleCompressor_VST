@@ -3,7 +3,7 @@
 
     RotaryKnob.cpp
     Created: 4 Dec 2024 10:27:27pm
-    Author:  Lina
+    Author:  Lina & Simon
 
   ==============================================================================
 */

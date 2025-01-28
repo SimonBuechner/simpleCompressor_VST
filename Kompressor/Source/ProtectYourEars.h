@@ -3,7 +3,7 @@
 
     ProtectYourEars.h
     Created: 9 Nov 2024 7:01:20pm
-    Author:  Lina
+    Author:  Lina & Simon
 
   ==============================================================================
 */

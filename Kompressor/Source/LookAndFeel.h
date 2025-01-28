@@ -3,7 +3,7 @@
 
     LookAndFell.h
     Created: 21 Jan 2025 1:37:28pm
-    Author:  Simon Buechner
+    Author:  Simon & Lina
 
   ==============================================================================
 */

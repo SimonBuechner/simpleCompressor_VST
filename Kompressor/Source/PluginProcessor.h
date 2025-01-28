@@ -55,8 +55,10 @@ public:
     void setStateInformation (const void* data, int sizeInBytes) override;
     
     
-    float xrms_L = 0;
-    float xrms_R = 0;
+    float xrms_L = 0.0f;
+    float xrms_R = 0.0f;
+    float out_xrms_L = 0.0f;
+    float out_xrms_R = 0.0f;
     
     float g_L;
     float g_R;
@@ -66,7 +68,7 @@ public:
     float releaseTimeCoeff;
     float sampleRate;
     
-    std::atomic<float> levelinL, levelinR,leveloutL, leveloutR, compgainL, compgainR, LevelrmsL, LevelrmsR, LeveloutrmsL, LeveloutrmsR;
+    std::atomic<float> levelinL, levelinR, leveloutL, leveloutR, compgainL, compgainR, LevelrmsL, LevelrmsR, LeveloutrmsL, LeveloutrmsR;
 
     juce::AudioProcessorValueTreeState apvts {
             *this, nullptr, "Parameters", Parameters::createParameterLayout()
@@ -75,7 +77,6 @@ public:
 private:
 
     Parameters params;
-    
     
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (KompressorAudioProcessor)

@@ -3,7 +3,7 @@
 
     DoubleLevelMeter.h
     Created: 23 Jan 2025 9:25:12pm
-    Author:  Lina
+    Author:  Lina & Simon
 
   ==============================================================================
 */

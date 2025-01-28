@@ -3,7 +3,7 @@
 
     LevelMeter.cpp
     Created: 16 Dec 2024 2:45:29pm
-    Author:  Lina
+    Author:  Lina & Simon
 
   ==============================================================================
 */

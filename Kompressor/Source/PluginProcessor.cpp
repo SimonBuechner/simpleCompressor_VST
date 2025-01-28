@@ -167,20 +167,26 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     float compSlope = 1-1/params.compRatio;
     float expSlope = 1-1/params.expRatio;
     
+    
+    //Input Level Meter
     float maxL_before = 0.0;
     float maxR_before = 0.0;
     
     float maxRMS_L = 0.0f;
     float maxRMS_R = 0.0f;
     
+    
+    // Reduction Meter
     float gainL = 0.0;
     float gainR = 0.0;
     
+    
+    // Output Level Meter
     float maxL_after = 0.0f;
     float maxR_after = 0.0f;
     
-    float out_xrms_L = 0.0f;
-    float out_xrms_R = 0.0f;
+    float maxOutRMS_L = 0.0f;
+    float maxOutRMS_R = 0.0f;
     
 
     // iterate through samples
@@ -190,35 +196,40 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         float inL = channelDataL[sample];
         float inR = channelDataR[sample];
         
+        
+        // Input Level Meter
         maxL_before = std::max(maxL_before, std::abs(inL));
         maxR_before = std::max(maxR_before, std::abs(inR));
         
-        // Rekursive Glättung für L und R
+        
+        
+        // Rekursive Glättung für L und R --> Energiegröße
         xrms_L = (1 - tav) * xrms_L + tav * (inL*inL);
         xrms_R = (1 - tav) * xrms_R + tav * (inR*inR);
-
         
+
+
         maxRMS_L = std::max(maxRMS_L, std::abs(xrms_L));
         maxRMS_R = std::max(maxRMS_R, std::abs(xrms_R));
         
-        // Quadratwurzel der RMS-Werte berechnen, damit wir decibelToGain verwenden können
-        float amplitude_L = std::sqrt(xrms_L);
-        float amplitude_R = std::sqrt(xrms_R);
+        
 
         // Berechnung der Pegel
-        float X_L = juce::Decibels::gainToDecibels(amplitude_L);
-        float X_R = juce::Decibels::gainToDecibels(amplitude_R);
+        float X_L = 10.0f * std::log10(xrms_L);
+        float X_R = 10.0f * std::log10(xrms_R);
         
         
 
         // Gain-Berechnung für L
         float G_L = std::min({0.0f, compSlope * (params.compThreshold - X_L), expSlope * (params.expThreshold - X_L)});
         G_L = std::max(G_L, -160.0f); //limit expander reduction to 160dB
-        float G_L_lin = juce::Decibels::decibelsToGain(G_L);
+        float G_L_lin  = std::pow(10.0f, G_L / 20.0f); // /20 um fehlende 2 auszugleichen
+        
+        
         // Gain-Berechnung für R
         float G_R = std::min({0.0f, compSlope * (params.compThreshold - X_R), expSlope * (params.expThreshold - X_R)});
         G_R = std::max(G_R, -160.0f); // limit expander redcution to 160dB
-        float G_R_lin = juce::Decibels::decibelsToGain(G_R);
+        float G_R_lin  = std::pow(10.0f, G_R / 20.0f); // /20 um fehlende 2 auszugleichen
 
         
         // Attack und Release für L
@@ -255,13 +266,24 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         channelDataL[sample] = outL;
         channelDataR[sample] = outR;
         
-        // Rekursive Glättung für L und R
-        out_xrms_L = (1 - tav) * out_xrms_L + tav * (outL*outL);
-        out_xrms_R = (1 - tav) * out_xrms_R + tav * (outR*outR);
-
         
+        // Output Level Meter
         maxL_after = std::max(maxL_after, std::abs(outL));
         maxR_after = std::max(maxR_after, std::abs(outR));
+        
+        // RMS über Rekursive Glättung (out) --> Energiegröße
+        out_xrms_L = (1 - tav) * out_xrms_L + tav * (outL*outL);
+        out_xrms_R = (1 - tav) * out_xrms_R + tav * (outR*outR);
+        
+        //DEBUG: Selbst diese Pegel werden niedriger angezeigt - auch wenn sie an der gleichen Stelle implementiert werden ...
+//        out_xrms_L = (1 - tav) * out_xrms_L + tav * (inL * inL);
+//        out_xrms_R = (1 - tav) * out_xrms_R + tav * (inR * inR);
+
+        
+        maxOutRMS_L = std::max(maxOutRMS_L, std::abs(out_xrms_L));
+        maxOutRMS_R = std::max(maxOutRMS_R, std::abs(out_xrms_R));
+        
+
     }
     
     
@@ -269,17 +291,22 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     protectYourEars(buffer);
     #endif
     
+    // Input Level Meter
     LevelrmsL.store(maxRMS_L);
     LevelrmsR.store(maxRMS_R);
     
     levelinL.store(maxL_before);
     levelinR.store(maxR_before);
     
+    
+    // Reduction Meter
     compgainL.store(gainL);
     compgainR.store(gainR);
     
-    LeveloutrmsL.store(out_xrms_L);
-    LeveloutrmsR.store(out_xrms_R);
+    
+    // Output Level Meter
+    LeveloutrmsL.store(maxOutRMS_L);
+    LeveloutrmsR.store(maxOutRMS_R);
     
     leveloutL.store(maxL_after);
     leveloutR.store(maxR_after);

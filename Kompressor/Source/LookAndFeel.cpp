@@ -3,7 +3,7 @@
 
     LookAndFeel.cpp
     Created: 21 Jan 2025 1:37:43pm
-    Author:  Simon Buechner
+    Author:  Simon & Lina
 
   ==============================================================================
 */
