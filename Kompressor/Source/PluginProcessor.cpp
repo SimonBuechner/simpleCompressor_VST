@@ -88,17 +88,17 @@ void KompressorAudioProcessor::changeProgramName (int index, const juce::String&
 }
 
 //==============================================================================
-void KompressorAudioProcessor::prepareToPlay (double NewsampleRate, int samplesPerBlock)
+void KompressorAudioProcessor::prepareToPlay (double HostSampleRate, int samplesPerBlock)
 {
-    // Schattenwirkung verhindern
-    sampleRate = NewsampleRate;
+    // convert double smapleRate to float
+    sampleRate = (float) HostSampleRate;
     
     params.prepareToPlay(sampleRate);
     params.reset();
     
     //float T_tav2 = 0.01;
     
-    tav = 1.0 - exp(-2.2 * (1.0 / sampleRate) / params.T_tav);
+    tav = 1.0f - exp(-2.2f * (1.0f / sampleRate) / params.T_tav);
 
     
     levelinL.store(0.0f);
@@ -153,10 +153,10 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     
     params.update();
     
-    sampleRate = getSampleRate();
+    sampleRate = (float) getSampleRate();
 
-    attackTimeCoeff = 1-exp(-2.2/(sampleRate*(params.attackTime/1000)));
-    releaseTimeCoeff = 1-exp(-2.2/(sampleRate*(params.releaseTime/1000)));
+    attackTimeCoeff = 1-exp(-2.2f/(sampleRate*(params.attackTime/1000.0f)));
+    releaseTimeCoeff = 1-exp(-2.2f/(sampleRate*(params.releaseTime/1000.0f)));
 
     
 
@@ -164,17 +164,17 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     float* channelDataR = buffer.getWritePointer(1);
     
     //calculate Slope from Ratio, local
-    double compSlope = 1-1/params.compRatio;
-    double expSlope = 1-1/params.expRatio;
+    float compSlope = 1-1/params.compRatio;
+    float expSlope = 1-1/params.expRatio;
     
-    double maxL_before = 0.0;
-    double maxR_before = 0.0;
+    float maxL_before = 0.0;
+    float maxR_before = 0.0;
     
-    double maxRMS_L = 0.0f;
-    double maxRMS_R = 0.0f;
+    float maxRMS_L = 0.0f;
+    float maxRMS_R = 0.0f;
     
-    double gainL = 0.0;
-    double gainR = 0.0;
+    float gainL = 0.0;
+    float gainR = 0.0;
     
     float maxL_after = 0.0f;
     float maxR_after = 0.0f;
@@ -187,8 +187,8 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
     for (int sample = 0; sample < buffer.getNumSamples(); ++sample) {
         params.smoothen();
         
-        double inL = channelDataL[sample];
-        double inR = channelDataR[sample];
+        float inL = channelDataL[sample];
+        float inR = channelDataR[sample];
         
         maxL_before = std::max(maxL_before, std::abs(inL));
         maxR_before = std::max(maxR_before, std::abs(inR));
@@ -202,27 +202,27 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         maxRMS_R = std::max(maxRMS_R, std::abs(xrms_R));
         
         // Quadratwurzel der RMS-Werte berechnen, damit wir decibelToGain verwenden können
-        double amplitude_L = std::sqrt(xrms_L);
-        double amplitude_R = std::sqrt(xrms_R);
+        float amplitude_L = std::sqrt(xrms_L);
+        float amplitude_R = std::sqrt(xrms_R);
 
         // Berechnung der Pegel
-        double X_L = juce::Decibels::gainToDecibels(amplitude_L);
-        double X_R = juce::Decibels::gainToDecibels(amplitude_R);
+        float X_L = juce::Decibels::gainToDecibels(amplitude_L);
+        float X_R = juce::Decibels::gainToDecibels(amplitude_R);
         
         
 
         // Gain-Berechnung für L
-        double G_L = std::min({0.0, compSlope * (params.compThreshold - X_L), expSlope * (params.expThreshold - X_L)});
-        G_L = std::max(G_L, -160.0); //limit expander reduction to 160dB
-        double G_L_lin = juce::Decibels::decibelsToGain(G_L);
+        float G_L = std::min({0.0f, compSlope * (params.compThreshold - X_L), expSlope * (params.expThreshold - X_L)});
+        G_L = std::max(G_L, -160.0f); //limit expander reduction to 160dB
+        float G_L_lin = juce::Decibels::decibelsToGain(G_L);
         // Gain-Berechnung für R
-        double G_R = std::min({0.0, compSlope * (params.compThreshold - X_R), expSlope * (params.expThreshold - X_R)});
-        G_R = std::max(G_R, -160.0); // limit expander redcution to 160dB
-        double G_R_lin = juce::Decibels::decibelsToGain(G_R);
+        float G_R = std::min({0.0f, compSlope * (params.compThreshold - X_R), expSlope * (params.expThreshold - X_R)});
+        G_R = std::max(G_R, -160.0f); // limit expander redcution to 160dB
+        float G_R_lin = juce::Decibels::decibelsToGain(G_R);
 
         
         // Attack und Release für L
-        double coeff_L;
+        float coeff_L;
         if (G_L_lin < g_L) {
             coeff_L = attackTimeCoeff;
         } else {
@@ -232,7 +232,7 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         
         
         // Attack und Release für R
-        double coeff_R;
+        float coeff_R;
         if (G_R_lin < g_R) {
             coeff_R = attackTimeCoeff;
         } else {

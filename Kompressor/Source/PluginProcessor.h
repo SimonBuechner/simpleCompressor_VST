@@ -55,16 +55,16 @@ public:
     void setStateInformation (const void* data, int sizeInBytes) override;
     
     
-    double xrms_L = 0;
-    double xrms_R = 0;
+    float xrms_L = 0;
+    float xrms_R = 0;
     
-    double g_L;
-    double g_R;
+    float g_L;
+    float g_R;
     
-    double tav;
-    double attackTimeCoeff;
-    double releaseTimeCoeff;
-    double sampleRate;
+    float tav;
+    float attackTimeCoeff;
+    float releaseTimeCoeff;
+    float sampleRate;
     
     std::atomic<float> levelinL, levelinR,leveloutL, leveloutR, compgainL, compgainR, LevelrmsL, LevelrmsR, LeveloutrmsL, LeveloutrmsR;
 
