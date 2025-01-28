@@ -275,9 +275,6 @@ void KompressorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, [
         out_xrms_L = (1 - tav) * out_xrms_L + tav * (outL*outL);
         out_xrms_R = (1 - tav) * out_xrms_R + tav * (outR*outR);
         
-        //DEBUG: Selbst diese Pegel werden niedriger angezeigt - auch wenn sie an der gleichen Stelle implementiert werden ...
-//        out_xrms_L = (1 - tav) * out_xrms_L + tav * (inL * inL);
-//        out_xrms_R = (1 - tav) * out_xrms_R + tav * (inR * inR);
 
         
         maxOutRMS_L = std::max(maxOutRMS_L, std::abs(out_xrms_L));

@@ -16,8 +16,6 @@
       <FILE id="oIrGE9" name="LookAndFeel.h" compile="0" resource="0" file="Source/LookAndFeel.h"/>
       <FILE id="AAufLX" name="gainMeter.cpp" compile="1" resource="0" file="Source/gainMeter.cpp"/>
       <FILE id="cCopAQ" name="gainMeter.h" compile="0" resource="0" file="Source/gainMeter.h"/>
-      <FILE id="dgiM0l" name="LevelMeter.cpp" compile="1" resource="0" file="Source/LevelMeter.cpp"/>
-      <FILE id="F56wrm" name="LevelMeter.h" compile="0" resource="0" file="Source/LevelMeter.h"/>
       <FILE id="JNP43r" name="RotaryKnob.cpp" compile="1" resource="0" file="Source/RotaryKnob.cpp"/>
       <FILE id="SVPSM7" name="RotaryKnob.h" compile="0" resource="0" file="Source/RotaryKnob.h"/>
       <FILE id="X5LoYc" name="Parameters.cpp" compile="1" resource="0" file="Source/Parameters.cpp"/>

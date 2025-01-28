@@ -12,7 +12,6 @@
 #include "PluginProcessor.h"
 #include "Parameters.h"
 #include "RotaryKnob.h"
-#include "LevelMeter.h"
 #include "gainMeter.h"
 #include "LookAndFeel.h"
 #include "DoubleLevelMeter.h"
